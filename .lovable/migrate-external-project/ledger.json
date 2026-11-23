@@ -1,0 +1,5 @@
+[{"capability":"code","source":"zip","outcome":"migrate","status":"verified","next_action":null},
+{"capability":"schema","source":"Neon/drizzle","outcome":"migrate","status":"verified","next_action":null},
+{"capability":"records","source":"Neon","outcome":"migrate","status":"pending","next_action":"user exports CSV/JSON from Neon"},
+{"capability":"auth","source":"Telegram + TON wallet proof","outcome":"preserve","status":"pending","next_action":"add TELEGRAM_BOT_TOKEN, SESSION_SECRET"},
+{"capability":"secrets","source":"TON/Telegram/TonAPI/claim signer","outcome":"preserve","status":"pending","next_action":"request via secure form"}]
