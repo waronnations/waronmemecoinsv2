@@ -15,11 +15,13 @@ import { cn } from "@/lib/utils";
 import { shareUrl } from "@/lib/telegram";
 import { REFERRAL_BOT } from "@/lib/referrals.shared";
 import { HarvestBanner } from "./HarvestBanner";
+import { useActiveCalls } from "@/hooks/use-active-calls";
+import { Target } from "lucide-react";
 import { useWarMap } from "@/hooks/use-war-map";
 import { MAP_FACTIONS } from "@/lib/warmap/tiles";
 
 export type DeckJump = "board" | "bunker" | "swap";
-type View = "intel" | "log" | "whales" | "apex";
+type View = "intel" | "calls" | "log" | "whales" | "apex";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toFixed(0)}`);
@@ -32,6 +34,7 @@ function Logo({ symbol, image, master, status, size = "h-6 w-6" }: { symbol: str
 
 export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJump) => void; fill?: boolean }) {
   const { data, refresh } = useWarRoom();
+  const { active: calls } = useActiveCalls();
   const [promo, setPromo] = useState<PromoCoin | null>(null);
   const whales = data?.whales ?? [];
   const pot = data?.potUsdt ?? 0;
@@ -85,7 +88,7 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
   }, [data, sectors, rad, sev]);
 
   const sel = pick !== null ? agents[pick] : null;
-  const tabs: { id: View; label: string }[] = [{ id: "intel", label: "Intel" }, { id: "log", label: "War log" }, { id: "whales", label: "Whales" }, { id: "apex", label: "Apex" }];
+  const tabs: { id: View; label: string }[] = [{ id: "intel", label: "Intel" }, { id: "calls", label: "Calls" }, { id: "log", label: "War log" }, { id: "whales", label: "Whales" }, { id: "apex", label: "Apex" }];
   const jumps: { id: DeckJump; label: string; icon: typeof Swords; cls: string }[] = [
     { id: "board", label: "Raid", icon: Swords, cls: "cta-danger" },
     { id: "bunker", label: "Bunker", icon: Shield, cls: "cta-amber" },
@@ -157,6 +160,19 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
               </li>
             ))}
             {agents.length === 0 && <li className="hud-label">Scouting the frontline…</li>}
+          </ul>
+        )}
+        {view === "calls" && (
+          <ul className="space-y-1 text-[11px]">
+            {[...calls].sort((a, b) => b.wardogCommitted - a.wardogCommitted).slice(0, fill ? 14 : 4).map((c) => (
+              <li key={c.id} className="flex items-center gap-2">
+                <Target className="h-3.5 w-3.5 shrink-0 text-neon-amber" />
+                <span className="w-14 truncate font-bold">${c.symbol}</span>
+                <span className="flex-1 truncate text-muted-foreground">{c.cabal ?? c.caller}</span>
+                <span className="font-mono tabular-nums text-neon-green">+{c.targetPct}%</span>
+              </li>
+            ))}
+            {calls.length === 0 && <li className="hud-label">No active cabal calls</li>}
           </ul>
         )}
         {view === "log" && (

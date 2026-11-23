@@ -11,6 +11,7 @@ import { MEMEWAR_BOARD_SLOTS } from "@/lib/constants/memewar";
 import { getWarHoldingsFn, getWarSeasonFn } from "@/lib/memewar/memewar.functions";
 import { haptic } from "@/lib/telegram";
 import { WarCoinTile } from "./WarCoinTile";
+import { useActiveCalls } from "@/hooks/use-active-calls";
 import { Top100Board } from "./Top100Board";
 import { WarMergeModal } from "./WarMergeModal";
 import { DominanceMeter, SeasonBar } from "./WarHud";

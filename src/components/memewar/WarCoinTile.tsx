@@ -5,6 +5,8 @@ import { CoinLogo, fmtAmount, fmtUsd } from "./CoinLogo";
 import { cn } from "@/lib/utils";
 import { Crown, Flame, TrendingDown } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
+import { CallChip } from "@/components/calls/CallChip";
+import type { ActiveCall } from "@/hooks/use-active-calls";
 const MotionButton = motion.create(ActionButton);
 
 export function WarCoinTile({
@@ -16,7 +18,9 @@ export function WarCoinTile({
   onTap,
   onDropOn,
   champion = false,
+  call,
 }: {
+  call?: ActiveCall;
   champion?: boolean;
   holding: WarHolding;
   index: number;
@@ -73,6 +77,7 @@ export function WarCoinTile({
       {coin.verified && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-success" aria-hidden />}
       <CoinLogo image={coin.image} imageRaw={coin.imageRaw} master={coin.master} symbol={coin.symbol} className="h-9 w-9 sm:h-11 sm:w-11" />
       <div className="w-full truncate text-[11px] font-black uppercase leading-none text-foreground">{coin.symbol}</div>
+      {call && <CallChip call={call} />}
       <div className="w-full truncate text-[10px] font-bold leading-none text-muted-foreground">{fmtAmount(holding.amount)}</div>
       <div className="w-full truncate font-mono text-[10px] font-black leading-none text-neon-green">{fmtUsd(holding.usd)}</div>
       {coin.change24h != null && <div className={cn("text-[9px] tabular-nums", coin.change24h >= 0 ? "text-success" : "text-destructive")}>{coin.change24h >= 0 ? "+" : ""}{coin.change24h.toFixed(1)}%</div>}
