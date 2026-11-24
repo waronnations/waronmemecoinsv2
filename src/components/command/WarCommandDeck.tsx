@@ -2,7 +2,7 @@
 // territory, war log and apex survivors. Shared by the game's Command view and
 // the standalone /war-command page. Reads only public War Room data.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Crown, ChevronDown, Share2, Flame, Radiation, Swords, Shield, ArrowLeftRight, Zap, ChevronRight, Megaphone, Fish } from "lucide-react";
+import { Crown, ChevronDown, Share2, Flame, Radiation, Swords, Shield, ArrowLeftRight, Zap, ChevronRight, Megaphone, Fish, Target } from "lucide-react";
 import { useWarRoom } from "@/hooks/use-war-room";
 import { PromoteModal, type PromoCoin } from "@/components/arena/PromoteModal";
 import { hapticSelect } from "@/lib/telegram";
@@ -16,7 +16,7 @@ import { shareUrl } from "@/lib/telegram";
 import { REFERRAL_BOT } from "@/lib/referrals.shared";
 import { HarvestBanner } from "./HarvestBanner";
 import { useActiveCalls } from "@/hooks/use-active-calls";
-import { Target } from "lucide-react";
+import { ActionButton } from "@/components/ActionButton";
 import { useWarMap } from "@/hooks/use-war-map";
 import { MAP_FACTIONS } from "@/lib/warmap/tiles";
 
@@ -34,7 +34,7 @@ function Logo({ symbol, image, master, status, size = "h-6 w-6" }: { symbol: str
 
 export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJump) => void; fill?: boolean }) {
   const { data, refresh } = useWarRoom();
-  const { active: calls } = useActiveCalls();
+  const { active: calls, loading: callsLoading, error: callsError } = useActiveCalls();
   const [promo, setPromo] = useState<PromoCoin | null>(null);
   const whales = data?.whales ?? [];
   const pot = data?.potUsdt ?? 0;
@@ -114,10 +114,17 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
           </button>
         )}
       </div>
-      {!open && <p className={cn("truncate font-mono text-[10px]", flash === "green" ? "text-neon-green" : flash === "amber" ? "text-neon-amber" : "text-muted-foreground")}>{flash && lastWhale ? `🐋 ${lastWhale.side === "buy" ? "Whale bought" : "Whale dumped"} ${usd(lastWhale.usd)} ${lastWhale.symbol}` : log[1]?.text ?? log[0]?.text}</p>}
+      {!open && <p className={cn("truncate font-mono text-[10px]", flash === "green" ? "text-neon-green" : flash === "amber" ? "text-neon-amber" : "text-muted-foreground")}>{flash && lastWhale ? `🐋 ${lastWhale.side === "buy" ? "Whale bought" : "Whale dumped"} ${usd(lastWhale.usd)} ${lastWhale.symbol}` : calls[0] ? `🎯 $${calls[0].symbol} +${calls[0].targetPct}% · ${calls[0].cabal ?? calls[0].caller}` : log[1]?.text ?? log[0]?.text}</p>}
       {open && (<>
 
       <HarvestBanner signals={data?.signals ?? []} onPromote={setPromo} />
+      {calls[0] && (
+        <ActionButton onClick={() => { hapticSelect(); setView("calls"); }} className="w-full min-w-0 justify-start border-0 px-1 text-neon-amber"
+          title={`${calls[0].wardogCommitted.toLocaleString("en-US")} WARDOG committed · ${calls[0].expiresAt}`}>
+          <Target className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate text-[10px]">Cabal Target: ${calls[0].symbol} +{calls[0].targetPct}% by {calls[0].cabal ?? calls[0].caller}</span>
+        </ActionButton>
+      )}
       <div className="flex items-center gap-1 font-mono text-[9px] tabular-nums" aria-label="War Map territory">
         <span className="hud-label">Map</span>
         {MAP_FACTIONS.map((f) => <span key={f} className="hud-chip px-1 py-0">{f} {((map.shares[f] ?? 0) * 100).toFixed(1)}%</span>)}
@@ -141,12 +148,12 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
       {/* View switch */}
       <div className="hud-segment p-0.5">
         {tabs.map((t) => (
-          <button key={t.id} type="button" onClick={() => { hapticSelect(); setView(t.id); }}
-            className={cn("flex-1 rounded-lg py-1 text-[10px] font-black uppercase tracking-wide", view === t.id ? "hud-segment-active" : "text-muted-foreground")}>{t.label}</button>
+          <ActionButton key={t.id} type="button" onClick={() => { hapticSelect(); setView(t.id); }} aria-pressed={view === t.id}
+            className={cn("min-w-0 flex-1 rounded-lg border-0 px-1 py-1 text-[10px] font-black uppercase", view === t.id ? "hud-segment-active" : "text-muted-foreground")}>{t.label}</ActionButton>
         ))}
       </div>
 
-      <div className={cn("min-h-0 overflow-hidden", fill ? "flex-1" : "h-[88px]")}>
+      <div className={cn("min-h-0 overflow-y-auto", fill ? "flex-1" : "h-[88px]")}>
         {view === "intel" && (
           <ul className="space-y-1">
             {agents.map((a, i) => (
@@ -164,15 +171,15 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
         )}
         {view === "calls" && (
           <ul className="space-y-1 text-[11px]">
-            {[...calls].sort((a, b) => b.wardogCommitted - a.wardogCommitted).slice(0, fill ? 14 : 4).map((c) => (
-              <li key={c.id} className="flex items-center gap-2">
+            {calls.slice(0, fill ? 14 : 4).map((c) => (
+              <li key={c.id} className="flex items-center gap-2" title={`${c.wardogCommitted.toLocaleString("en-US")} WARDOG committed · ${c.expiresAt}`}>
                 <Target className="h-3.5 w-3.5 shrink-0 text-neon-amber" />
                 <span className="w-14 truncate font-bold">${c.symbol}</span>
-                <span className="flex-1 truncate text-muted-foreground">{c.cabal ?? c.caller}</span>
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">{c.cabal ?? c.caller}</span>
                 <span className="font-mono tabular-nums text-neon-green">+{c.targetPct}%</span>
               </li>
             ))}
-            {calls.length === 0 && <li className="hud-label">No active cabal calls</li>}
+            {calls.length === 0 && <li className="hud-label">{callsLoading ? "Scanning calls…" : callsError ? "Call feed unavailable" : "No active cabal calls"}</li>}
           </ul>
         )}
         {view === "log" && (

@@ -18,6 +18,7 @@ import { DominanceMeter, SeasonBar } from "./WarHud";
 
 export function MemeWarBoard({ embedded = false }: { embedded?: boolean } = {}) {
   const owner = useTonAddress();
+  const { byMaster: calls } = useActiveCalls();
   const [holdings, setHoldings] = useState<WarHolding[] | null>(null);
   const [demo, setDemo] = useState(true);
   const [season, setSeason] = useState<SeasonInfo | null>(null);
@@ -116,6 +117,7 @@ export function MemeWarBoard({ embedded = false }: { embedded?: boolean } = {}) 
                 <WarCoinTile
                   key={h.coin.master}
                   holding={h}
+                  call={calls.get(h.coin.master)}
                   index={i}
                   power={(dom.top && dom.top.usd > 0 ? h.usd : h.amount) / totalKey}
                   selected={selected === i}

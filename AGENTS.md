@@ -56,3 +56,5 @@ use the editor.
 - Market momentum rules live in pure `src/lib/market/momentum.ts`; per-token intel (24h move, volume surge, venues) comes from GeckoTerminal via `src/lib/market/token-intel.server.ts` (10-min cache) and multiplies season points server-side at battle settlement (unreadable feed → ×1), so the Token Detail badge always matches what settlement pays.
 - Faction combat perks live in pure `src/lib/factions/combat-perks.ts` and are applied both in battle settlement and the battle preview, so the shown bonus always equals what is paid.
 - War Map lore names come from `src/lib/warmap/lore.ts` as display-only labels; the A1-1 grid code stays the canonical sector id.
+- Presentation adapters use existing claim and audit capabilities only; missing live evidence is unverified, missing reactor metrics are unavailable, and atomic sweeps remain disabled until an executable settlement path exists, because UI must never invent balances or financial guarantees.
+- Active-call board badges and Command feeds share the metric cache and pure selection in `src/lib/calls/active.ts`, because remounts must not multiply calls and expired calls must stop appearing active.

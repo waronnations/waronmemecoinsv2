@@ -20,7 +20,7 @@ export function WarCoinTile({
   champion = false,
   call,
 }: {
-  call?: ActiveCall;
+  call?: ActiveCall | undefined;
   champion?: boolean;
   holding: WarHolding;
   index: number;
@@ -53,7 +53,7 @@ export function WarCoinTile({
         if (slot !== undefined) onDropOn(Number(slot));
       }}
       className={cn(
-        "war-tile relative flex aspect-square touch-none select-none flex-col items-center justify-center gap-1 rounded-lg border p-1.5 text-center",
+        "war-tile relative flex aspect-[3/4] touch-none select-none flex-col items-center justify-center gap-1 rounded-lg border p-1.5 text-center",
         selected ? "border-neon-cyan" : dropTarget ? "border-neon-amber/70" : "border-neon-cyan/15",
       )}
       style={{ boxShadow: `0 0 ${glow}px color-mix(in srgb, var(${selected ? "--neon-cyan" : "--destructive"}) ${Math.round(25 + power * 60)}%, transparent)` }}
@@ -77,7 +77,7 @@ export function WarCoinTile({
       {coin.verified && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-success" aria-hidden />}
       <CoinLogo image={coin.image} imageRaw={coin.imageRaw} master={coin.master} symbol={coin.symbol} className="h-9 w-9 sm:h-11 sm:w-11" />
       <div className="w-full truncate text-[11px] font-black uppercase leading-none text-foreground">{coin.symbol}</div>
-      {call && <CallChip call={call} />}
+      <div className="flex h-5 w-full items-center justify-center">{call && <CallChip call={call} compact />}</div>
       <div className="w-full truncate text-[10px] font-bold leading-none text-muted-foreground">{fmtAmount(holding.amount)}</div>
       <div className="w-full truncate font-mono text-[10px] font-black leading-none text-neon-green">{fmtUsd(holding.usd)}</div>
       {coin.change24h != null && <div className={cn("text-[9px] tabular-nums", coin.change24h >= 0 ? "text-success" : "text-destructive")}>{coin.change24h >= 0 ? "+" : ""}{coin.change24h.toFixed(1)}%</div>}

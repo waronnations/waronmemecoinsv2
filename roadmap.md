@@ -1,5 +1,12 @@
 # Roadmap — WAR ON MEMECOINS production build
 
+## Continuation UI integrations
+- [ ] Token Detail proof states; live verification blocked by missing launchpad/LP audit feed.
+- [ ] Bunker Reactor metrics and /reactor shortcut; live totals/APY blocked by missing revenue/reserve feed.
+- [ ] Dynamic multi-token claim basket and percentage selection; atomic sweep blocked by absent claim-to-swap settlement support; additional assets require enabled vault asset configuration.
+- [ ] Cached active-call chips on Coin Board/Top 100 and high-stakes War Command ticker.
+- [ ] Verify UI changes, run focused tests, and save this request.
+
 Phases land in order; each must be green (all tests pass, clean build, no dead references) before the next.
 Every feature: implemented, unit-tested, fails gracefully when chain/Telegram/APIs are down, styled only with
 HUD classes + theme tokens, and adds no client-side secrets.

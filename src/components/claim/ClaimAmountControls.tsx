@@ -3,6 +3,8 @@ import { TOKENS } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/telegram";
 import type { TokenKey } from "@/components/claim/claim-helpers";
+import { ActionButton } from "@/components/ActionButton";
+import { claimPortion } from "./claim-portion";
 
 export function ClaimAmountControls({
   token,
@@ -20,7 +22,8 @@ export function ClaimAmountControls({
   disabled?: boolean;
 }) {
   const setPct = (pct: number) => {
-    const n = Math.floor(available * pct * 100) / 100;
+    haptic("light");
+    const n = claimPortion(available, pct);
     onChange(n > 0 ? String(n) : "");
   };
 
@@ -30,14 +33,14 @@ export function ClaimAmountControls({
         <label className="hud-label">
           Amount to claim
         </label>
-        <button
+        <ActionButton
           type="button"
           disabled={disabled || available < minAmount}
           onClick={() => setPct(1)}
           className="min-h-11 text-[0.65rem] font-bold uppercase tracking-wider text-foreground hover:text-foreground disabled:opacity-40"
         >
           Max {available.toFixed(2)}
-        </button>
+        </ActionButton>
       </div>
 
       <div className="flex gap-2">
@@ -57,19 +60,19 @@ export function ClaimAmountControls({
 
       <div className="flex flex-wrap gap-1.5">
         {[0.25, 0.5, 0.75, 1].map((pct) => (
-          <button
+          <ActionButton
             key={pct}
             type="button"
             disabled={disabled || available < minAmount}
-            onClick={() => { haptic("light"); setPct(pct); }}
-            aria-pressed={value !== "" && Number(value) === Math.floor(available * pct * 100) / 100}
+            onClick={() => setPct(pct)}
+            aria-pressed={value !== "" && Number(value) === claimPortion(available, pct)}
             className={cn(
-              value !== "" && Number(value) === Math.floor(available * pct * 100) / 100 && "border-neon-cyan text-neon-cyan",
+              value !== "" && Number(value) === claimPortion(available, pct) && "border-neon-cyan text-neon-cyan",
               "min-h-11 hud-input px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-foreground transition hover:border-border hover:text-foreground disabled:opacity-40",
             )}
           >
             {pct === 1 ? "Max" : `${pct * 100}%`}
-          </button>
+          </ActionButton>
         ))}
       </div>
 

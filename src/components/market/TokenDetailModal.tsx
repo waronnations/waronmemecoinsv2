@@ -8,6 +8,7 @@ import { CachedTokenImage, VenueBadge } from "@/components/ui/CachedTokenImage";
 import { venueOf } from "@/lib/dex/venue-badge";
 import { QuickSwapPanel } from "@/components/dex/QuickSwapPanel";
 import { MomentumBadge } from "./MomentumBadge";
+import { TokenProofChips } from "./TokenProofChips";
 import { useCachedQuery } from "@/lib/cache/use-cached";
 import { getTokenIntelFn } from "@/lib/market.functions";
 import { rallyText } from "@/lib/market/momentum";
@@ -50,6 +51,8 @@ function Body({ coin, owned }: { coin: TopCoin; owned: boolean }) {
         <div className="hud-card p-2"><div className="hud-label">24h volume</div><b>{usd(coin.volume24hUsd)}</b></div>
         <div className="hud-card p-2"><div className="hud-label">Liquidity</div><b>{usd(coin.liquidityUsd)}</b></div>
       </div>
+
+      <TokenProofChips />
 
       {intel && <p className="hud-card p-2 text-center text-[11px] text-muted-foreground">{intel.momentum.blurb}{intel.volumeX > 0 && ` Volume ${intel.volumeX}× its 2-week average.`}</p>}
       {!intel && !loading && <p className="text-center text-[11px] text-muted-foreground">Live market intel is offline — no momentum modifier applied.</p>}

@@ -11,6 +11,9 @@ import { CachedTokenImage } from "@/components/ui/CachedTokenImage";
 import { haptic } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
 import { TokenDetailModal } from "@/components/market/TokenDetailModal";
+import { useActiveCalls } from "@/hooks/use-active-calls";
+import { CallChip } from "@/components/calls/CallChip";
+import { ActionButton } from "@/components/ActionButton";
 
 type Filter = "all" | "mine" | "apex" | "cull";
 const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toFixed(0)}`);
@@ -22,6 +25,7 @@ const TIERS: { id: TopTier; label: string; icon: typeof Crown; tone: string }[] 
 
 export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c: TopCoin) => void }) {
   const get = useServerFn(getTop100Fn);
+  const { byMaster: calls } = useActiveCalls();
   const { data, loading } = useCachedQuery("board:top100", 10 * 60_000, () => get(), { refreshMs: 5 * 60_000 });
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<string | null>(null);
@@ -67,7 +71,7 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
               {list.map((c) => {
                 const mine = owned.has(c.master);
                 return (
-                  <button key={c.master} type="button" onClick={() => { haptic("light"); setOpen(c.master); onPick?.(c); }}
+                  <ActionButton key={c.master} type="button" onClick={() => { haptic("light"); setOpen(c.master); onPick?.(c); }}
                     className={cn("hud-card relative flex min-w-0 flex-col items-center gap-1 p-1.5 text-center",
                       t.id === "apex" && "border-neon-cyan/60", t.id === "deathrow" && "border-destructive/70 animate-pulse", open === c.master && "ring-2 ring-primary")}>
                     <span className={cn("absolute left-1 top-1 text-[9px] font-black", t.tone)}>#{c.rank}</span>
@@ -75,7 +79,10 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
                     <CachedTokenImage src={c.image} master={c.master} symbol={c.symbol} venue="stonfi" className="mt-2 h-8 w-8 rounded-full" />
                     <span className="w-full truncate text-[10px] font-black uppercase">{c.symbol}</span>
                     <span className="text-[9px] text-muted-foreground">{usd(c.volume24hUsd)}</span>
-                  </button>
+                    <div className="flex h-5 w-full items-center justify-center">
+                      {calls.get(c.master) && <CallChip call={calls.get(c.master) as NonNullable<ReturnType<typeof calls.get>>} compact />}
+                    </div>
+                  </ActionButton>
                 );
               })}
             </div>

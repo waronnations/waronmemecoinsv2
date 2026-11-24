@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
 import { toast } from "sonner";
-import { CheckCircle2, Crown, History, Map as MapIcon, RefreshCw, ShieldCheck, Vault, Wallet } from "lucide-react";
+import { ArrowLeftRight, CheckCircle2, Crown, History, Map as MapIcon, RefreshCw, ShieldCheck, Vault, Wallet } from "lucide-react";
 import { TacticalCTA, TacticalModal, TacticalSection, tacticalFeedback } from "@/components/ui/TacticalModal";
 import { shortenAddress } from "@/lib/tokens";
 import { ActionButton } from "@/components/ActionButton";
@@ -10,6 +10,7 @@ import { claimVaultFn, getVaultFn, markVoucherSentFn, refreshPerksFn } from "@/l
 import { canClaim, LANDLORD_MULTIPLIER, LEADERBOARD_PAID_RANKS, POOL_SPLIT } from "@/lib/vault/vault";
 import { haptic, hapticNotify } from "@/lib/telegram";
 import { WarChestTicker, fmtAmount } from "./WarChestTicker";
+import { ClaimBalanceTiles } from "@/components/claim/ClaimBalanceTiles";
 
 type VaultData = Awaited<ReturnType<typeof getVaultFn>>;
 type LiveVault = Extract<VaultData, { available: true }>;
@@ -126,32 +127,29 @@ export function WarVaultPanel({ authenticated }: { authenticated: boolean }) {
               )}
             </div>
             <div className="mt-3 space-y-2">
-              {data.balances.map((b) => {
+              <ClaimBalanceTiles assets={data.balances} action={(asset) => {
+                const b = data.balances.find((balance) => balance.key === asset.key);
+                if (!b) return null;
                 const ok = canClaim(b.claimable, b);
                 return (
-                  <div key={b.key} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/60 p-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-mono text-lg font-black text-foreground">{fmtAmount(b.claimable)}</span>
-                        <span className="text-xs font-bold text-muted-foreground">{b.symbol}</span>
-                      </div>
-                      <div className="text-[10px] text-muted-foreground">
-                        Earned {fmtAmount(b.accrued)}
-                        {b.locked > 0 && ` · ${fmtAmount(b.locked)} in claim`}
-                        {!ok.ok && b.claimable > 0 && ` · ${ok.reason}`}
-                      </div>
-                    </div>
+                  <>
+                    {!ok.ok && b.claimable > 0 && <p className="text-[10px] text-muted-foreground">{ok.reason}</p>}
                     <ActionButton
                       onClick={() => requestClaim(b.key, b.symbol, b.claimable)}
                       disabled={!ok.ok || !data.live || busy !== null}
-                      className={`cta-deploy min-w-20 border-0 font-black uppercase ${ok.ok && data.live && busy === null ? "animate-pulse" : ""}`}
+                      className="cta-deploy w-full border-0 font-black uppercase"
                       aria-label={ok.ok ? `Claim ${fmtAmount(b.claimable)} ${b.symbol}` : `Claim unavailable: ${ok.reason ?? "nothing to claim"}`}
                     >
                       {busy === b.key ? "Signing…" : !connected && ok.ok ? "Connect" : ok.ok ? "Claim" : "Locked"}
                     </ActionButton>
-                  </div>
+                  </>
                 );
-              })}
+              }} />
+              {data.balances.length === 0 && <p className="text-xs text-muted-foreground">No reward assets available.</p>}
+              <ActionButton disabled className="w-full" aria-describedby="sweep-status">
+                <ArrowLeftRight className="h-4 w-4" /> Sweep All to GRAM
+              </ActionButton>
+              <p id="sweep-status" className="text-[11px] text-muted-foreground">Sweep unavailable — atomic claim-to-swap settlement is not connected.</p>
             </div>
             {!data.live && (
               <p className="mt-2 text-[11px] text-muted-foreground">Rewards are tracked now. Wallet claims open as soon as the War Vault contract goes live.</p>
