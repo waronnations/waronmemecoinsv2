@@ -70,6 +70,7 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
             <div className="grid grid-cols-4 gap-2">
               {list.map((c) => {
                 const mine = owned.has(c.master);
+                const call = calls.get(c.master);
                 return (
                   <ActionButton key={c.master} type="button" onClick={() => { haptic("light"); setOpen(c.master); onPick?.(c); }}
                     className={cn("hud-card relative flex min-w-0 flex-col items-center gap-1 p-1.5 text-center",
@@ -80,7 +81,7 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
                     <span className="w-full truncate text-[10px] font-black uppercase">{c.symbol}</span>
                     <span className="text-[9px] text-muted-foreground">{usd(c.volume24hUsd)}</span>
                     <div className="flex h-5 w-full items-center justify-center">
-                      {calls.get(c.master) && <CallChip call={calls.get(c.master) as NonNullable<ReturnType<typeof calls.get>>} compact />}
+                      {call && <CallChip call={call} compact />}
                     </div>
                   </ActionButton>
                 );

@@ -1,11 +1,15 @@
 # Roadmap — WAR ON MEMECOINS production build
 
 ## Continuation UI integrations
-- [ ] Token Detail proof states; live verification blocked by missing launchpad/LP audit feed.
-- [ ] Bunker Reactor metrics and /reactor shortcut; live totals/APY blocked by missing revenue/reserve feed.
-- [ ] Dynamic multi-token claim basket and percentage selection; atomic sweep blocked by absent claim-to-swap settlement support; additional assets require enabled vault asset configuration.
-- [ ] Cached active-call chips on Coin Board/Top 100 and high-stakes War Command ticker.
-- [ ] Verify UI changes, run focused tests, and save this request.
+- [x] Token Detail unknown-proof chips and evidence-safe admission adapter, checked on mobile/desktop.
+- [x] Bunker Reactor metric layout and working /reactor shortcut; unavailable values remain dashes.
+- [x] Dynamic enabled-asset basket in Vault and Claim Center, separate game reward ledger, tactile 25/50/75/Max selection.
+- [x] Cached active-call chips on Coin Board/Top 100 and high-stakes War Command ticker; empty live feed checked, populated selection unit-tested.
+- [x] Focused regression tests: 31 passing; mobile/desktop guest flows checked, no overflow or console errors; preview build OK.
+- [ ] Live anti-rug verification — blocked by missing launchpad/LP audit feed; no verified badges fabricated.
+- [ ] Live reactor totals/APY and deposit action — blocked by absent revenue/reserve/deposit service.
+- [ ] Atomic Sweep All to GRAM — blocked by absent claim-to-swap settlement support; displayed disabled.
+- [ ] Full requested asset roster and signed-wallet payout check — requires enabled vault asset configuration and a real Telegram-linked wallet session; current live assets only, no invented balances.
 
 Phases land in order; each must be green (all tests pass, clean build, no dead references) before the next.
 Every feature: implemented, unit-tested, fails gracefully when chain/Telegram/APIs are down, styled only with

@@ -25,6 +25,8 @@ import type { TokenKey } from "@/components/claim/claim-helpers";
 import { ClaimAmountControls } from "@/components/claim/ClaimAmountControls";
 import { ClaimBalanceTiles } from "@/components/claim/ClaimBalanceTiles";
 import { ClaimHistoryList } from "@/components/claim/ClaimHistoryList";
+import { WarVaultPanel } from "@/components/vault/WarVaultPanel";
+import { ActionButton } from "@/components/ActionButton";
 
 export type ClaimBalanceSyncPayload = {
   wardogTokens: number;
@@ -33,7 +35,25 @@ export type ClaimBalanceSyncPayload = {
   claimedWarcat: number;
 };
 
-export function ClaimPanel({
+export function ClaimPanel(props: Parameters<typeof GameRewardClaims>[0]) {
+  const [mode, setMode] = useState<"vault" | "game">("vault");
+  return (
+    <div className="space-y-3">
+      <div className="hud-segment p-0.5" aria-label="Claim balance source">
+        {(["vault", "game"] as const).map((source) => (
+          <ActionButton key={source} aria-pressed={mode === source}
+            onClick={() => { haptic("light"); setMode(source); }}
+            className={cn("flex-1 border-0", mode === source && "hud-segment-active")}>
+            {source === "vault" ? "War Vault" : "Game rewards"}
+          </ActionButton>
+        ))}
+      </div>
+      {mode === "vault" ? <WarVaultPanel authenticated={props.authenticated} /> : <GameRewardClaims {...props} />}
+    </div>
+  );
+}
+
+function GameRewardClaims({
   state,
   authenticated,
   onBalanceSync,

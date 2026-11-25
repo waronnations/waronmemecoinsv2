@@ -1,6 +1,6 @@
 // Universal Token Detail: live stats, market momentum, DEX venues, in-game trade
 // (only for coins Quick Swap supports), chart link and Telegram rally share.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { BarChart3, Share2, Zap, Crown, Skull, Swords } from "lucide-react";
 import { TacticalModal } from "@/components/ui/TacticalModal";
@@ -8,7 +8,6 @@ import { CachedTokenImage, VenueBadge } from "@/components/ui/CachedTokenImage";
 import { venueOf } from "@/lib/dex/venue-badge";
 import { QuickSwapPanel } from "@/components/dex/QuickSwapPanel";
 import { MomentumBadge } from "./MomentumBadge";
-import { TokenProofChips } from "./TokenProofChips";
 import { useCachedQuery } from "@/lib/cache/use-cached";
 import { getTokenIntelFn } from "@/lib/market.functions";
 import { rallyText } from "@/lib/market/momentum";
@@ -19,6 +18,9 @@ import { shareUrl, haptic } from "@/lib/telegram";
 
 const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toFixed(0)}`);
 const price = (p: number) => (p <= 0 ? "—" : p < 0.01 ? `$${p.toPrecision(2)}` : `$${p.toFixed(3)}`);
+// The existing admission engine imports TON address code. Load it only after
+// the wallet provider has installed Buffer, never during route preloading.
+const TokenProofChips = lazy(() => import("./TokenProofChips").then((m) => ({ default: m.TokenProofChips })));
 
 export function TokenDetailModal({ coin, owned, onClose }: { coin: TopCoin | null; owned: boolean; onClose: () => void }) {
   return (
@@ -52,7 +54,7 @@ function Body({ coin, owned }: { coin: TopCoin; owned: boolean }) {
         <div className="hud-card p-2"><div className="hud-label">Liquidity</div><b>{usd(coin.liquidityUsd)}</b></div>
       </div>
 
-      <TokenProofChips />
+      <Suspense fallback={null}><TokenProofChips /></Suspense>
 
       {intel && <p className="hud-card p-2 text-center text-[11px] text-muted-foreground">{intel.momentum.blurb}{intel.volumeX > 0 && ` Volume ${intel.volumeX}× its 2-week average.`}</p>}
       {!intel && !loading && <p className="text-center text-[11px] text-muted-foreground">Live market intel is offline — no momentum modifier applied.</p>}
