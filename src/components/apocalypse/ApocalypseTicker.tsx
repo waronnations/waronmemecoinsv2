@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { putyaSay } from "@/lib/putya/bus";
 import { radiationStep } from "@/lib/putya/reminders";
 import { factionSectors, totalVolume } from "@/lib/war-room/sectors";
+import { ActionButton } from "@/components/ActionButton";
 
 const BAND_LABEL: Record<RadiationBand, string> = {
   calm: "Calm",
@@ -99,19 +100,19 @@ export function ApocalypseTicker() {
 
   return (
     <>
-      <button
+      <ActionButton
         type="button"
         aria-label="Open Apocalypse Protocol"
         onClick={() => {
           setOpen(true);
           if (rad?.band === "critical") tacticalFeedback("alert", "warning");
         }}
-        className="holo-panel doomsday-banner flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left"
+        className={cn("holo-panel doomsday-banner flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left", rad?.band === "critical" && "last-stand")}
       >
-        <Skull className="h-5 w-5 shrink-0 text-destructive" />
+        <Skull className={cn("h-5 w-5 shrink-0 text-destructive", rad?.band === "critical" && "last-stand-emblem")} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">Doomsday</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">{rad?.band === "critical" ? "Last stand" : "Doomsday"}</span>
             <span className="font-mono text-xs font-black text-foreground" aria-live="off">
               {clock ? `${clock.parts.d}d ${pad(clock.parts.h)}:${pad(clock.parts.m)}:${pad(clock.parts.s)}` : "––d ––:––:––"}
             </span>
@@ -134,7 +135,7 @@ export function ApocalypseTicker() {
           </div>
         )}
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-      </button>
+      </ActionButton>
 
       <TacticalModal
         open={open}
@@ -144,7 +145,7 @@ export function ApocalypseTicker() {
         badgeIcon={Skull}
         sound={rad?.band === "critical" ? "alert" : "transmission"}
         hapticOnOpen={rad?.band === "critical" ? "warning" : "medium"}
-        title="Doomsday clock"
+        title={rad?.band === "critical" ? "Last stand" : "Doomsday clock"}
         subtitle="When the bullrun ends, every meme coin gets nuked. Only one apex coin survives the blast."
         footer={
           <TacticalCTA variant="danger" buzz="medium" onClick={() => setOpen(false)}>

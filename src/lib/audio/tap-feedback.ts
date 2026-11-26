@@ -3,7 +3,7 @@ import { hapticSelect } from "@/lib/telegram";
 
 /** Elements that should give tap feedback. Opt out with data-no-tap-fx. */
 export function isTapTarget(el: Element | null): boolean {
-  const t = el?.closest?.('button, [role="button"], [role="tab"], a[href]');
+  const t = el?.closest?.('button, [role="button"], [role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"], a[href]');
   if (!t) return false;
   if (t.closest("[data-no-tap-fx]")) return false;
   if ((t as HTMLButtonElement).disabled || t.getAttribute("aria-disabled") === "true") return false;
@@ -23,5 +23,14 @@ export function installTapFeedback(): () => void {
     hapticSelect();
   };
   document.addEventListener("pointerdown", onDown, { passive: true });
-  return () => document.removeEventListener("pointerdown", onDown);
+  const onKeyboardClick = (e: MouseEvent) => {
+    if (e.detail !== 0 || !isTapTarget(e.target as Element)) return;
+    playClick();
+    hapticSelect();
+  };
+  document.addEventListener("click", onKeyboardClick);
+  return () => {
+    document.removeEventListener("pointerdown", onDown);
+    document.removeEventListener("click", onKeyboardClick);
+  };
 }

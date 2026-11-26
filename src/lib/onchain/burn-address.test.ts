@@ -9,6 +9,24 @@ describe("TON burn address", () => {
   });
   it("accepts the bounceable form of the same account", () =>
     expect(isCanonicalBurnAddress("EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c")).toBe(true));
+  it("validates friendly addresses without a browser Buffer global", () => {
+    const original = globalThis.Buffer;
+    try {
+      Reflect.deleteProperty(globalThis, "Buffer");
+      expect(isCanonicalBurnAddress(TON_BURN_ADDRESS)).toBe(true);
+      expect(isCanonicalBurnAddress("UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKA")).toBe(false);
+    } finally {
+      globalThis.Buffer = original;
+    }
+  });
+  it("accepts SDK-generated testnet and URL-safe zero-account encodings", () => {
+    const address = Address.parse(TON_BURN_ADDRESS_RAW);
+    for (const bounceable of [true, false]) {
+      for (const testOnly of [true, false]) {
+        expect(isCanonicalBurnAddress(address.toString({ bounceable, testOnly, urlSafe: true }))).toBe(true);
+      }
+    }
+  });
   it("rejects a near-miss typo (bad checksum)", () =>
     expect(isCanonicalBurnAddress("UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ")).toBe(false));
   it("rejects a real wallet and the masterchain zero account", () => {

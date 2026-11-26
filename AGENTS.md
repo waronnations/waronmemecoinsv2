@@ -58,5 +58,7 @@ use the editor.
 - War Map lore names come from `src/lib/warmap/lore.ts` as display-only labels; the A1-1 grid code stays the canonical sector id.
 - Presentation adapters use existing claim and audit capabilities only; missing live evidence is unverified, missing reactor metrics are unavailable, and atomic sweeps remain disabled until an executable settlement path exists, because UI must never invent balances or financial guarantees.
 - Active-call board badges and Command feeds share the metric cache and pure selection in `src/lib/calls/active.ts`, because remounts must not multiply calls and expired calls must stop appearing active.
-- Token proof UI loads the TON-dependent admission module lazily after the wallet provider installs Buffer; a static route import executes before that provider and crashes browser startup.
+- Burn-address validation uses SDK-free account/checksum parsing; token proof UI remains lazy so inspecting coins never requires a wallet or a Buffer global.
 - Claim Center separates multi-asset vault rewards from legacy game rewards rather than merging ledgers, because their balances and settlement paths are distinct.
+- Synthesized effects share one lazy audio context with master-gain muting and hidden-page suspension, because unsupported audio must never break game actions.
+- The recruit briefing uses existing commander artwork, device-persisted completion and reduced-motion transitions, because onboarding must remain skippable without a wallet.

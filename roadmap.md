@@ -1,5 +1,11 @@
 # Roadmap — WAR ON MEMECOINS production build
 
+## Approved completion pass
+- [ ] Fix and verify coin taps on mobile and desktop without a connected wallet.
+- [ ] Finish lazy audio, global action feedback, cinematic briefing, and last-stand presentation.
+- [ ] Audit existing Citadel/recon implementation and complete only executable, tested mechanics.
+- [ ] Run the full test suite and guest smoke checks; keep external money/feed/session dependencies explicitly blocked.
+
 ## Continuation UI integrations
 - [x] Token Detail unknown-proof chips and evidence-safe admission adapter, checked on mobile/desktop.
 - [x] Bunker Reactor metric layout and working /reactor shortcut; unavailable values remain dashes.

@@ -1,83 +1,55 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Crosshair, Shield, Swords } from "lucide-react";
+import { ActionButton } from "@/components/ActionButton";
+import { playTransmission, playSectorCapture } from "@/lib/sounds";
+import putyaCold from "@/assets/putya/putya-cold.webp";
+import putyaSassy from "@/assets/putya/putya-sassy.webp";
+import putyaDoting from "@/assets/putya/putya-doting.webp";
 
-export const INTRO_LINES = [
-  "You are here to discover the deepest truth about yourself…",
-  "the pain you feel sometimes is not meant to make you broken",
-  "but rather break you open…",
-  "whatever you try to control will eventually elude you…",
-  "release yourself…",
-  "to the unknown…",
-];
+const SCENES = [
+  { badge: "Incoming transmission", title: "War On Memecoins", line: "The memecoin apocalypse has begun. Only one champion survives.", image: putyaCold, icon: Crosshair },
+  { badge: "Command briefing", title: "Your army. Your call.", line: "Putya is on comms. The Syndicates are mobilizing. Every coin has a side.", image: putyaSassy, icon: Swords },
+  { badge: "Deployment ready", title: "Hold the line.", line: "The Coin Board awaits, recruit. Real strikes stay in your wallet’s hands.", image: putyaDoting, icon: Shield },
+] as const;
+export const INTRO_LINES = SCENES.map((scene) => scene.line);
 
-const LINE_MS = 2600;
-
-/** Full-screen cinematic intro shown once per session before the Coin Board. */
+/** First-time briefing; skippable, gesture-driven, and reduced-motion safe. */
 export function IntroSequence({ onDone }: { onDone: () => void }) {
-  const [shown, setShown] = useState(0);
-  const [leaving, setLeaving] = useState(false);
-  const finished = shown >= INTRO_LINES.length;
-
-  useEffect(() => {
-    if (finished) return;
-    const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 900 : LINE_MS);
-    return () => clearTimeout(t);
-  }, [shown, finished]);
-
-  const exit = () => {
-    if (leaving) return;
-    setLeaving(true);
-    try { navigator.vibrate?.(30); } catch { /* unsupported */ }
-    setTimeout(onDone, 1100);
-  };
-
+  const [step, setStep] = useState(0);
+  const reduced = useReducedMotion();
+  const scene = SCENES[step] ?? SCENES[0];
+  const Icon = scene.icon;
+  const last = step === SCENES.length - 1;
   return (
-    <AnimatePresence>
-      {!leaving && (
-        <motion.div
-          key="intro"
-          className="intro-root fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-background px-7"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.08, filter: "blur(12px)" }}
-          transition={{ duration: 1.1, ease: [0.7, 0, 0.3, 1] }}
-        >
-          <div className="intro-void" aria-hidden />
-          <div className="intro-scan" aria-hidden />
-
-          <div className="relative z-10 max-w-md space-y-4 text-center">
-            {INTRO_LINES.slice(0, shown).map((line, i) => (
-              <motion.p
-                key={i}
-                initial={{ opacity: 0, y: 14, filter: "blur(8px)", letterSpacing: "0.3em" }}
-                animate={{ opacity: i === shown - 1 ? 1 : 0.45, y: 0, filter: "blur(0px)", letterSpacing: "0.02em" }}
-                transition={{ duration: 1.6, ease: "easeOut" }}
-                className={`font-light leading-relaxed text-foreground ${i === INTRO_LINES.length - 1 ? "text-2xl text-primary intro-glow" : "text-lg"}`}
-              >
-                {line}
-              </motion.p>
-            ))}
+    <section role="dialog" aria-modal="true" aria-label="Recruit briefing" className="recruit-briefing fixed inset-0 z-[100] overflow-y-auto bg-background">
+      <AnimatePresence mode="wait">
+        <motion.img key={scene.image} src={scene.image} alt="Putya, your field commander" className="recruit-portrait" initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.45 }} />
+      </AnimatePresence>
+      <div className="recruit-shade" aria-hidden />
+      <div className="intro-scan" aria-hidden />
+      <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col justify-between gap-6 px-6 py-6">
+        <header className="flex items-center justify-between gap-3">
+          <span className="hud-chip inline-flex items-center gap-2 text-primary"><Icon className="h-4 w-4" /> {step + 1} / {SCENES.length}</span>
+          <ActionButton onClick={onDone} className="border-transparent bg-background/70 text-muted-foreground">Skip briefing</ActionButton>
+        </header>
+        <div className="recruit-copy space-y-5 pb-4">
+          <AnimatePresence mode="wait">
+            <motion.div key={step} initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.3 }} className="min-h-40 space-y-3" aria-live="polite">
+              <p className="hud-label text-primary">{scene.badge}</p>
+              <h1 className="max-w-sm text-4xl font-black uppercase leading-tight text-foreground">{scene.title}</h1>
+              <p className="max-w-sm text-sm leading-relaxed text-foreground">{scene.line}</p>
+            </motion.div>
+          </AnimatePresence>
+          <div className="flex gap-2" aria-label={`Briefing ${step + 1} of ${SCENES.length}`}>
+            {SCENES.map((_, i) => <span key={i} className={`h-1 flex-1 ${i <= step ? "bg-primary" : "bg-border"}`} />)}
           </div>
-
-          <div className="absolute bottom-10 z-10 flex flex-col items-center gap-4">
-            {finished ? (
-              <motion.button
-                type="button"
-                onClick={exit}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1 }}
-                className="intro-cta rounded-full border border-primary px-8 py-3 text-sm uppercase tracking-[0.4em] text-primary"
-              >
-                Enter
-              </motion.button>
-            ) : (
-              <button type="button" onClick={exit} className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                Skip
-              </button>
-            )}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <ActionButton className="cta-deploy min-h-12 w-full text-sm uppercase" onClick={() => {
+            if (last) { playSectorCapture(); onDone(); }
+            else { playTransmission(); setStep((value) => value + 1); }
+          }}>{last ? "Deploy to Coin Board" : "Continue transmission"}<ArrowRight className="h-4 w-4" /></ActionButton>
+        </div>
+      </div>
+    </section>
   );
 }

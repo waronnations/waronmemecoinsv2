@@ -1,19 +1,5 @@
 // src/lib/sounds.ts
-import { isMuted } from "@/lib/audio/mute";
-
-let ctx: AudioContext | null = null;
-
-function getCtx(): AudioContext | null {
-  if (typeof window === "undefined" || isMuted()) return null;
-  if (!ctx) {
-    ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-  }
-  // Resume if suspended (common on mobile / Telegram)
-  if (ctx.state === "suspended") {
-    void ctx.resume();
-  }
-  return ctx;
-}
+import { getAudioContext as getCtx, audioOutput } from "@/lib/audio/context";
 
 /** Soft click / UI feedback */
 export function playClick() {
@@ -22,7 +8,7 @@ export function playClick() {
   const osc = c.createOscillator();
   const gain = c.createGain();
   osc.connect(gain);
-  gain.connect(c.destination);
+  gain.connect(audioOutput(c));
   osc.type = "sine";
   osc.frequency.value = 420;
   gain.gain.setValueAtTime(0.04, c.currentTime);
@@ -40,7 +26,7 @@ export function playMerge(tier: number) {
   const osc = c.createOscillator();
   const gain = c.createGain();
   osc.connect(gain);
-  gain.connect(c.destination);
+  gain.connect(audioOutput(c));
   osc.type = "square";
   osc.frequency.setValueAtTime(base, c.currentTime);
   osc.frequency.exponentialRampToValueAtTime(base * 1.6, c.currentTime + 0.12);
@@ -54,7 +40,7 @@ export function playMerge(tier: number) {
     const osc2 = c.createOscillator();
     const gain2 = c.createGain();
     osc2.connect(gain2);
-    gain2.connect(c.destination);
+    gain2.connect(audioOutput(c));
     osc2.type = "triangle";
     osc2.frequency.value = base * 1.5;
     gain2.gain.setValueAtTime(0.03, c.currentTime);
@@ -73,7 +59,7 @@ export function playLegendary() {
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(audioOutput(c));
     osc.type = "sawtooth";
     osc.frequency.value = f;
     const t = c.currentTime + i * 0.07;
@@ -94,7 +80,7 @@ export function playRankUp() {
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(audioOutput(c));
     osc.type = "triangle";
     osc.frequency.value = f;
     const t = c.currentTime + i * 0.11;
@@ -113,7 +99,7 @@ export function playHeavyImpact() {
   const osc = c.createOscillator();
   const gain = c.createGain();
   osc.connect(gain);
-  gain.connect(c.destination);
+  gain.connect(audioOutput(c));
   osc.type = "sawtooth";
   osc.frequency.setValueAtTime(80, c.currentTime);
   osc.frequency.exponentialRampToValueAtTime(30, c.currentTime + 0.4);
@@ -154,7 +140,7 @@ export function playNukeExplosion() {
   noiseGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.85);
   noise.connect(noiseFilter);
   noiseFilter.connect(noiseGain);
-  noiseGain.connect(c.destination);
+  noiseGain.connect(audioOutput(c));
   noise.start(t0);
   noise.stop(t0 + duration);
 
@@ -168,7 +154,7 @@ export function playNukeExplosion() {
   subGain.gain.exponentialRampToValueAtTime(0.55, t0 + 0.025);
   subGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
   sub.connect(subGain);
-  subGain.connect(c.destination);
+  subGain.connect(audioOutput(c));
   sub.start(t0);
   sub.stop(t0 + 1.0);
 
@@ -182,7 +168,7 @@ export function playNukeExplosion() {
   midGain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.03);
   midGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
   mid.connect(midGain);
-  midGain.connect(c.destination);
+  midGain.connect(audioOutput(c));
   mid.start(t0);
   mid.stop(t0 + 0.55);
 
@@ -196,7 +182,7 @@ export function playNukeExplosion() {
   snapGain.gain.exponentialRampToValueAtTime(0.1, t0 + 0.01);
   snapGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
   snap.connect(snapGain);
-  snapGain.connect(c.destination);
+  snapGain.connect(audioOutput(c));
   snap.start(t0);
   snap.stop(t0 + 0.2);
 }
@@ -210,7 +196,7 @@ export function playClaim() {
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(audioOutput(c));
     osc.type = "sine";
     osc.frequency.value = f;
     const t = c.currentTime + i * 0.06;
@@ -229,7 +215,7 @@ export function playError() {
   const osc = c.createOscillator();
   const gain = c.createGain();
   osc.connect(gain);
-  gain.connect(c.destination);
+  gain.connect(audioOutput(c));
   osc.type = "square";
   osc.frequency.value = 110;
   gain.gain.setValueAtTime(0.06, c.currentTime);
@@ -246,7 +232,7 @@ export function playTransmission() {
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(audioOutput(c));
     osc.type = "square";
     osc.frequency.value = f;
     const t = c.currentTime + i * 0.09;
@@ -264,7 +250,7 @@ export function playAlarm() {
   const osc = c.createOscillator();
   const gain = c.createGain();
   osc.connect(gain);
-  gain.connect(c.destination);
+  gain.connect(audioOutput(c));
   osc.type = "sawtooth";
   const t = c.currentTime;
   osc.frequency.setValueAtTime(720, t);
@@ -284,7 +270,7 @@ function tone(c: AudioContext, freq: number, start: number, dur: number, type: O
   gain.gain.exponentialRampToValueAtTime(vol, c.currentTime + start + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
   osc.connect(gain);
-  gain.connect(c.destination);
+  gain.connect(audioOutput(c));
   osc.start(c.currentTime + start);
   osc.stop(c.currentTime + start + dur + 0.02);
 }

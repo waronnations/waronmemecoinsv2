@@ -110,12 +110,15 @@ function WaronMergePage() {
   const [showIntro, setShowIntro] = useState(false);
   useEffect(() => {
     try {
-      if (window.sessionStorage.getItem("intro-seen") !== "1") setShowIntro(true);
+      if (window.localStorage.getItem("won:recruit-briefing") !== "1" && window.sessionStorage.getItem("intro-seen") !== "1") setShowIntro(true);
     } catch { /* storage blocked */ }
   }, []);
   const finishIntro = useCallback(() => {
     setShowIntro(false);
-    try { window.sessionStorage.setItem("intro-seen", "1"); } catch { /* storage blocked */ }
+    try {
+      window.sessionStorage.setItem("intro-seen", "1");
+      window.localStorage.setItem("won:recruit-briefing", "1");
+    } catch { /* storage blocked */ }
     setTab("play");
     setWarSub("board");
     if (!game.state.hasSeenTutorial) {

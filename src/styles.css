@@ -533,6 +533,13 @@ body {
   background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 8%, transparent) 0 1px, transparent 1px 4px);
 }
 .intro-glow { text-shadow: 0 0 24px color-mix(in oklab, var(--primary) 70%, transparent); }
+.recruit-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.recruit-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 15%, transparent) 15%, color-mix(in srgb, var(--background) 70%, transparent) 52%, var(--background) 86%); }
+.recruit-copy { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.last-stand { border-color: var(--destructive); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive) 25%, transparent); }
+.last-stand-emblem { animation: last-stand-beacon 2.8s ease-in-out infinite; }
+@keyframes last-stand-beacon { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .last-stand-emblem { animation: none; } }
 .intro-cta { box-shadow: 0 0 30px color-mix(in oklab, var(--primary) 40%, transparent); animation: intro-breathe 3s ease-in-out infinite; }
 @keyframes intro-breathe { 0%,100% { transform: scale(1); opacity: .8 } 50% { transform: scale(1.06); opacity: 1 } }
 

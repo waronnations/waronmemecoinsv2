@@ -18,8 +18,7 @@ import { shareUrl, haptic } from "@/lib/telegram";
 
 const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toFixed(0)}`);
 const price = (p: number) => (p <= 0 ? "—" : p < 0.01 ? `$${p.toPrecision(2)}` : `$${p.toFixed(3)}`);
-// The existing admission engine imports TON address code. Load it only after
-// the wallet provider has installed Buffer, never during route preloading.
+// Proof validation is SDK-free; keep its presentation out of the initial bundle.
 const TokenProofChips = lazy(() => import("./TokenProofChips").then((m) => ({ default: m.TokenProofChips })));
 
 export function TokenDetailModal({ coin, owned, onClose }: { coin: TopCoin | null; owned: boolean; onClose: () => void }) {
