@@ -1,6 +1,7 @@
 // War Room soundscape: radar hum, radio clicks and a Geiger counter whose
 // tick rate follows radiation. Starts muted; only plays after a tap.
 import { hapticSelect } from "@/lib/telegram";
+import { isMuted, onMuteChange } from "@/lib/audio/mute";
 
 /** Geiger ticks per second for a radiation level 0..100. */
 export function geigerRate(level: number): number {
@@ -14,10 +15,11 @@ export class WarAudio {
   private hum: OscillatorNode[] = [];
   private timers: number[] = [];
   private level = 0;
+  private unsubMute: (() => void) | null = null;
 
   start(level: number) {
     this.level = level;
-    if (this.ctx) return;
+    if (this.ctx || isMuted()) return;
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
     this.ctx = ctx;
@@ -46,6 +48,9 @@ export class WarAudio {
     lfo.start();
     this.hum.push(lfo);
 
+    this.unsubMute = onMuteChange((muted) => {
+      if (muted) this.stop();
+    });
     this.scheduleGeiger();
     this.scheduleRadio();
   }
@@ -98,6 +103,8 @@ export class WarAudio {
   }
 
   stop() {
+    this.unsubMute?.();
+    this.unsubMute = null;
     for (const t of this.timers) clearTimeout(t);
     this.timers = [];
     for (const o of this.hum) {

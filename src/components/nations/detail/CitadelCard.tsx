@@ -6,6 +6,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { upgradeCitadelFn } from "@/lib/nations.functions";
 import { CITADEL_MAX_LEVEL, CITADEL_POINTS_BONUS, clampCitadelLevel, nextCitadelCost } from "@/lib/citadel/fortify";
 import { WARDOG_DISCOUNT, wardogPrice } from "@/lib/money/wardog-pricing";
+import { playError, playVictoryFanfare } from "@/lib/sounds";
+import { hapticNotify } from "@/lib/telegram";
 import type { NationDetails } from "../use-nations-panel";
 
 export function citadelCardState(level: unknown, vaultWardog: number, myRole: string | null | undefined) {
@@ -45,9 +47,13 @@ export function CitadelCard({
     setBusy(true);
     try {
       const r = await upgrade();
+      playVictoryFanfare();
+      hapticNotify("success");
       toast.success(`Citadel fortified to L${r.level}`);
       onUpgraded();
     } catch (e) {
+      playError();
+      hapticNotify("error");
       const m = e instanceof Error ? e.message : "";
       toast.error(m.includes("insufficient_vault") ? "Insufficient Vault $WARDOG" : m.includes("authority") ? "Leaders and Officers only" : "Fortify failed");
     } finally {

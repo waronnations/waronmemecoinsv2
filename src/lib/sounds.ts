@@ -302,3 +302,21 @@ export function playTentRest() {
   tone(c, 261.63, 0, 0.6, "sine", 0.04);
   tone(c, 329.63, 0.15, 0.6, "sine", 0.03);
 }
+
+/** Euphoric major-9th swell for major combat wins and absorptions. */
+export function playBigWin() {
+  const c = getCtx();
+  if (!c) return;
+  const notes = [261.63, 329.63, 392, 493.88, 587.33, 783.99];
+  notes.forEach((f, i) => tone(c, f, i * 0.075, i === notes.length - 1 ? 0.65 : 0.22, "triangle", 0.055));
+  tone(c, 130.81, 0.08, 0.75, "sine", 0.07);
+}
+
+/** Low descending tactical sting for failed strikes or heavy losses. */
+export function playBigLoss() {
+  const c = getCtx();
+  if (!c) return;
+  tone(c, 220, 0, 0.18, "sawtooth", 0.045);
+  tone(c, 185, 0.14, 0.22, "sawtooth", 0.045);
+  tone(c, 130.81, 0.3, 0.45, "triangle", 0.06);
+}

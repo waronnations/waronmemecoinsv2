@@ -30,7 +30,8 @@ import {
 } from "@/lib/memewar/war-math";
 import { MEMEWAR_SLIPPAGE_OPTIONS, MEMEWAR_HIGH_IMPACT } from "@/lib/constants/memewar";
 import { getWarQuoteFn, recordWarMergeFn } from "@/lib/memewar/memewar.functions";
-import { haptic } from "@/lib/telegram";
+import { haptic, hapticNotify } from "@/lib/telegram";
+import { playBigLoss, playBigWin } from "@/lib/sounds";
 import { CoinLogo, fmtAmount, fmtUsd } from "./CoinLogo";
 import { cn } from "@/lib/utils";
 
@@ -178,15 +179,19 @@ export function WarMergeModal({
       }).catch(() => undefined);
       setTimeout(() => {
         setPhase("success");
-        haptic("heavy");
+        hapticNotify("success");
+        playBigWin();
         putyaSay("battleWin", { tone: "good", detail: `$${weak.coin.symbol} → $${ask.symbol} strike sent` });
         onDone(action);
       }, 1800);
     } catch (e) {
       const msg = String((e as Error)?.message ?? e);
       setPhase("error");
-      haptic("medium");
-      if (!/reject|cancel|declin/i.test(msg)) putyaSay("battleLoss", { tone: "bad" });
+      hapticNotify("error");
+      if (!/reject|cancel|declin/i.test(msg)) {
+        playBigLoss();
+        putyaSay("battleLoss", { tone: "bad" });
+      }
       toast.error(/reject|cancel|declin/i.test(msg) ? "Strike cancelled in wallet." : msg === "jetton_wallet_not_found" ? "Coin wallet not found on-chain." : "Strike failed. Nothing was sent.");
     }
   }

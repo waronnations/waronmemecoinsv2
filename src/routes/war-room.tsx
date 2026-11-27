@@ -4,11 +4,13 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, Crosshair, Radiation, Share2, Shield, Volume2, VolumeX } from "lucide-react";
 import { toast, Toaster } from "sonner";
-import { getWarRoomFn } from "@/lib/war-room.functions";
+import { getFactionDispatchFn, getWarRoomFn } from "@/lib/war-room.functions";
 import { getCurrentUser } from "@/lib/auth.functions";
 import { useCachedQuery } from "@/lib/cache/use-cached";
 import { buildReferralLink, REFERRAL_BOT } from "@/lib/referrals.shared";
 import { haptic, hapticNotify } from "@/lib/telegram";
+import { ALL_RACES, type RaceId } from "@/lib/factions/races";
+import type { FactionDispatch } from "@/lib/war-room/faction-dispatch";
 import { WarAudio } from "@/components/war-room/war-audio";
 import { renderIntelCard, shareIntel } from "@/components/war-room/intel-card";
 import { AgentConnectModal } from "@/components/war-room/AgentConnectModal";
@@ -46,6 +48,7 @@ function useNow() {
 
 function WarRoomPage() {
   const get = useServerFn(getWarRoomFn);
+  const getFactionDispatch = useServerFn(getFactionDispatchFn);
   const me = useServerFn(getCurrentUser);
   const { data, loading } = useCachedQuery("warroom:snapshot", 60_000, () => get(), { refreshMs: 30_000 });
   const [user, setUser] = useState<{ username: string | null; firstName: string | null; referralCode: string } | null>(null);
@@ -53,8 +56,25 @@ function WarRoomPage() {
   const [muted, setMuted] = useState(true);
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [voiceRace, setVoiceRace] = useState<RaceId | null>(null);
+  const [factionDispatches, setFactionDispatches] = useState<Partial<Record<RaceId, FactionDispatch>>>({});
+  const [dispatchLoading, setDispatchLoading] = useState(false);
   const audio = useRef<WarAudio | null>(null);
   const now = useNow();
+
+  async function selectVoice(raceId: RaceId | null) {
+    setVoiceRace(raceId);
+    if (!raceId || factionDispatches[raceId]) return;
+    setDispatchLoading(true);
+    try {
+      const res = await getFactionDispatch({ data: { raceId } });
+      setFactionDispatches((prev) => ({ ...prev, [raceId]: res }));
+    } catch {
+      toast.error("Couldn't tune into that faction wire.");
+    } finally {
+      setDispatchLoading(false);
+    }
+  }
 
   useEffect(() => {
     me().then((u) => u && setUser(u)).catch(() => undefined);
@@ -202,10 +222,25 @@ function WarRoomPage() {
 
         {data?.dispatch && (
           <div className="hud-card p-3">
-            <div className="hud-label">War Correspondent · Dispatch</div>
-            <div className="hud-title mt-1">{data.dispatch.headline}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="hud-label">
+                {voiceRace && factionDispatches[voiceRace]
+                  ? `${factionDispatches[voiceRace]!.emblem} ${factionDispatches[voiceRace]!.factionName} · ${factionDispatches[voiceRace]!.source === "ai" ? "Field Wire" : "HQ Relay"}`
+                  : "War Correspondent · Dispatch"}
+              </div>
+              {dispatchLoading && <span className="hud-label text-neon-cyan">Tuning…</span>}
+            </div>
+            <div className="nav-scroll mt-2 flex gap-1.5 pb-1" role="tablist" aria-label="Dispatch voice">
+              <button type="button" role="tab" aria-selected={voiceRace === null} onClick={() => void selectVoice(null)} className={cn("hud-chip shrink-0", voiceRace === null && "border-neon-cyan text-neon-cyan")}>HQ</button>
+              {ALL_RACES.map((r) => (
+                <button key={r.id} type="button" role="tab" aria-selected={voiceRace === r.id} onClick={() => void selectVoice(r.id)} className={cn("hud-chip shrink-0", voiceRace === r.id && "border-neon-cyan text-neon-cyan")}>
+                  {r.emblem} {r.short}
+                </button>
+              ))}
+            </div>
+            <div className="hud-title mt-2">{(voiceRace && factionDispatches[voiceRace]?.headline) || data.dispatch.headline}</div>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              {data.dispatch.lines.map((l) => <li key={l}>▸ {l}</li>)}
+              {((voiceRace && factionDispatches[voiceRace]?.lines) || data.dispatch.lines).map((l) => <li key={l}>▸ {l}</li>)}
             </ul>
           </div>
         )}
