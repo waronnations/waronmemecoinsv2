@@ -11,6 +11,8 @@ import {
 
 const CACHE_TTL_MS = 10 * 60_000;
 const cache = new Map<RaceId, { at: number; value: FactionDispatch }>();
+const inflight = new Map<RaceId, Promise<FactionDispatch>>();
+let gatewayPaused = false;
 
 function extractResponseText(output: unknown): string {
   if (!Array.isArray(output)) return "";
@@ -30,23 +32,32 @@ function extractResponseText(output: unknown): string {
   return parts.join("\n").trim();
 }
 
-export async function getFactionDispatch(raceId: RaceId): Promise<FactionDispatch> {
+export function getFactionDispatch(raceId: RaceId): Promise<FactionDispatch> {
   const now = Date.now();
   const hit = cache.get(raceId);
-  if (hit && now - hit.at < CACHE_TTL_MS) return hit.value;
+  if (hit && now - hit.at < CACHE_TTL_MS) return Promise.resolve(hit.value);
+  const running = inflight.get(raceId);
+  if (running) return running;
+  const request = generateFactionDispatch(raceId, now).finally(() => inflight.delete(raceId));
+  inflight.set(raceId, request);
+  return request;
+}
 
+async function generateFactionDispatch(raceId: RaceId, now: number): Promise<FactionDispatch> {
   const snapshot = await warRoomSnapshot(now);
   const base = snapshot.dispatch;
   const fallback = buildFactionFallbackDispatch(raceId, base);
+  if (gatewayPaused || snapshot.error) return fallback;
 
   try {
-    assertRateLimit(`faction-dispatch:${raceId}`, 6, 60_000);
+    assertRateLimit("faction-dispatch:global", 12, CACHE_TTL_MS);
     const { instructions, input } = buildFactionPrompt(raceId, base);
     const res = await generateResponse({
       model: "openai/gpt-6-astra",
       instructions,
       input,
-      max_output_tokens: 220,
+      max_output_tokens: 1200,
+      reasoning: { effort: "low" },
     });
     const text = extractResponseText(res.output);
     const dispatch = parseFactionDispatch(text, raceId, base);
@@ -55,7 +66,9 @@ export async function getFactionDispatch(raceId: RaceId): Promise<FactionDispatc
   } catch (err) {
     if (err instanceof GatewayError) {
       console.warn("[faction-dispatch] gateway fallback", err.code, err.httpStatus);
+      if (err.httpStatus === 402 || err.httpStatus === 403 || err.outcome === "unknown" || err.code === "configuration_error" || err.code === "authentication_error") gatewayPaused = true;
     }
+    cache.set(raceId, { at: now, value: fallback });
     return fallback;
   }
 }

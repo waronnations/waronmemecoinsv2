@@ -2,6 +2,7 @@
 // tick rate follows radiation. Starts muted; only plays after a tap.
 import { hapticSelect } from "@/lib/telegram";
 import { isMuted, onMuteChange } from "@/lib/audio/mute";
+import { audioOutput, getAudioContext } from "@/lib/audio/context";
 
 /** Geiger ticks per second for a radiation level 0..100. */
 export function geigerRate(level: number): number {
@@ -13,19 +14,20 @@ export class WarAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private hum: OscillatorNode[] = [];
-  private timers: number[] = [];
+  private timers = new Set<number>();
   private level = 0;
   private unsubMute: (() => void) | null = null;
 
   start(level: number) {
     this.level = level;
-    if (this.ctx || isMuted()) return;
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
+    if (this.ctx) return true;
+    if (isMuted()) return false;
+    const ctx = getAudioContext();
+    if (!ctx) return false;
     this.ctx = ctx;
     const master = ctx.createGain();
     master.gain.value = 0.5;
-    master.connect(ctx.destination);
+    master.connect(audioOutput(ctx));
     this.master = master;
 
     // Radar hum: two detuned low sines through a slow tremolo.
@@ -53,6 +55,7 @@ export class WarAudio {
     });
     this.scheduleGeiger();
     this.scheduleRadio();
+    return true;
   }
 
   setLevel(level: number) {
@@ -81,32 +84,33 @@ export class WarAudio {
     const rate = geigerRate(this.level);
     // Poisson-like spacing around the mean rate.
     const wait = (-Math.log(1 - Math.random()) / rate) * 1000;
-    this.timers.push(
-      window.setTimeout(() => {
+    this.schedule(() => {
         if (!this.ctx) return;
         this.noiseBurst(0.004, 0.5, 3500);
         if (this.level >= 75 && Math.random() < 0.15) hapticSelect();
         this.scheduleGeiger();
-      }, wait),
-    );
+    }, wait);
   }
 
   private scheduleRadio() {
-    this.timers.push(
-      window.setTimeout(() => {
+    this.schedule(() => {
         if (!this.ctx) return;
         this.noiseBurst(0.06, 0.12, 1200);
-        window.setTimeout(() => this.noiseBurst(0.03, 0.08, 1800), 90);
+        this.schedule(() => this.noiseBurst(0.03, 0.08, 1800), 90);
         this.scheduleRadio();
-      }, 4000 + Math.random() * 7000),
-    );
+    }, 4000 + Math.random() * 7000);
+  }
+
+  private schedule(callback: () => void, delay: number) {
+    const timer = window.setTimeout(() => { this.timers.delete(timer); callback(); }, delay);
+    this.timers.add(timer);
   }
 
   stop() {
     this.unsubMute?.();
     this.unsubMute = null;
     for (const t of this.timers) clearTimeout(t);
-    this.timers = [];
+    this.timers.clear();
     for (const o of this.hum) {
       try {
         o.stop();
@@ -115,7 +119,7 @@ export class WarAudio {
       }
     }
     this.hum = [];
-    void this.ctx?.close();
+    this.master?.disconnect();
     this.ctx = null;
     this.master = null;
   }

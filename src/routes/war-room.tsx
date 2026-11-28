@@ -10,8 +10,9 @@ import { useCachedQuery } from "@/lib/cache/use-cached";
 import { buildReferralLink, REFERRAL_BOT } from "@/lib/referrals.shared";
 import { haptic, hapticNotify } from "@/lib/telegram";
 import { ALL_RACES, type RaceId } from "@/lib/factions/races";
-import type { FactionDispatch } from "@/lib/war-room/faction-dispatch";
 import { WarAudio } from "@/components/war-room/war-audio";
+import { onMuteChange, setMuted } from "@/lib/audio/mute";
+import { ActionButton } from "@/components/ActionButton";
 import { renderIntelCard, shareIntel } from "@/components/war-room/intel-card";
 import { AgentConnectModal } from "@/components/war-room/AgentConnectModal";
 import { cn } from "@/lib/utils";
@@ -21,9 +22,9 @@ const WarGlobe = lazy(() => import("@/components/war-room/WarGlobe"));
 export const Route = createFileRoute("/war-room")({
   head: () => ({
     meta: [
-      { title: "War Room — Live Memecoin Battlefield | War On Memes" },
+      { title: "War Room — Live Memecoin Battlefield | War On Memecoins" },
       { name: "description", content: "Spectate the memecoin war live: sector dominance for UTYA, WARDOG, WARCAT and GRAM, radiation levels, combat feed and the Doomsday countdown." },
-      { property: "og:title", content: "War Room — Live Memecoin Battlefield" },
+      { property: "og:title", content: "War Room — Live Memecoin Battlefield | War On Memecoins" },
       { property: "og:description", content: "Live 3D war room: who controls the sectors, how hot the radiation runs and how long until Doomsday." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,28 +54,20 @@ function WarRoomPage() {
   const { data, loading } = useCachedQuery("warroom:snapshot", 60_000, () => get(), { refreshMs: 30_000 });
   const [user, setUser] = useState<{ username: string | null; firstName: string | null; referralCode: string } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMutedView] = useState(true);
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [voiceRace, setVoiceRace] = useState<RaceId | null>(null);
-  const [factionDispatches, setFactionDispatches] = useState<Partial<Record<RaceId, FactionDispatch>>>({});
-  const [dispatchLoading, setDispatchLoading] = useState(false);
+  const { data: factionDispatch, loading: dispatchLoading } = useCachedQuery(
+    voiceRace ? `warroom:dispatch:${voiceRace}` : null,
+    10 * 60_000,
+    () => {
+      if (!voiceRace) throw new Error("no_faction_selected");
+      return getFactionDispatch({ data: { raceId: voiceRace } });
+    },
+  );
   const audio = useRef<WarAudio | null>(null);
   const now = useNow();
-
-  async function selectVoice(raceId: RaceId | null) {
-    setVoiceRace(raceId);
-    if (!raceId || factionDispatches[raceId]) return;
-    setDispatchLoading(true);
-    try {
-      const res = await getFactionDispatch({ data: { raceId } });
-      setFactionDispatches((prev) => ({ ...prev, [raceId]: res }));
-    } catch {
-      toast.error("Couldn't tune into that faction wire.");
-    } finally {
-      setDispatchLoading(false);
-    }
-  }
 
   useEffect(() => {
     me().then((u) => u && setUser(u)).catch(() => undefined);
@@ -83,17 +76,26 @@ function WarRoomPage() {
   const radiation = data?.radiation.level ?? 0;
   useEffect(() => audio.current?.setLevel(radiation), [radiation]);
   useEffect(() => () => audio.current?.stop(), []);
+  useEffect(() => {
+    const off = onMuteChange((value) => { if (value) setMutedLocal(); });
+    const onHidden = () => { if (document.hidden) setMutedLocal(); };
+    function setMutedLocal() { audio.current?.stop(); setMutedView(true); }
+    document.addEventListener("visibilitychange", onHidden);
+    return () => { off(); document.removeEventListener("visibilitychange", onHidden); };
+  }, []);
 
   function toggleAudio() {
     haptic("light");
     if (muted) {
-      audio.current ??= new WarAudio();
-      audio.current.start(radiation);
       setMuted(false);
+      audio.current ??= new WarAudio();
+      const started = audio.current.start(radiation);
+      setMutedView(!started);
     } else {
       audio.current?.stop();
       audio.current = null;
       setMuted(true);
+      setMutedView(true);
     }
   }
 
@@ -224,23 +226,23 @@ function WarRoomPage() {
           <div className="hud-card p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="hud-label">
-                {voiceRace && factionDispatches[voiceRace]
-                  ? `${factionDispatches[voiceRace]!.emblem} ${factionDispatches[voiceRace]!.factionName} · ${factionDispatches[voiceRace]!.source === "ai" ? "Field Wire" : "HQ Relay"}`
+                {voiceRace && factionDispatch?.raceId === voiceRace
+                  ? `${factionDispatch.emblem} ${factionDispatch.factionName} · ${factionDispatch.source === "ai" ? "Field Wire" : "HQ Relay"}`
                   : "War Correspondent · Dispatch"}
               </div>
               {dispatchLoading && <span className="hud-label text-neon-cyan">Tuning…</span>}
             </div>
             <div className="nav-scroll mt-2 flex gap-1.5 pb-1" role="tablist" aria-label="Dispatch voice">
-              <button type="button" role="tab" aria-selected={voiceRace === null} onClick={() => void selectVoice(null)} className={cn("hud-chip shrink-0", voiceRace === null && "border-neon-cyan text-neon-cyan")}>HQ</button>
+              <ActionButton role="tab" aria-selected={voiceRace === null} onClick={() => setVoiceRace(null)} className={cn("hud-chip shrink-0", voiceRace === null && "border-neon-cyan text-neon-cyan")}>HQ</ActionButton>
               {ALL_RACES.map((r) => (
-                <button key={r.id} type="button" role="tab" aria-selected={voiceRace === r.id} onClick={() => void selectVoice(r.id)} className={cn("hud-chip shrink-0", voiceRace === r.id && "border-neon-cyan text-neon-cyan")}>
+                <ActionButton key={r.id} role="tab" aria-selected={voiceRace === r.id} onClick={() => setVoiceRace(r.id)} className={cn("hud-chip shrink-0", voiceRace === r.id && "border-neon-cyan text-neon-cyan")}>
                   {r.emblem} {r.short}
-                </button>
+                </ActionButton>
               ))}
             </div>
-            <div className="hud-title mt-2">{(voiceRace && factionDispatches[voiceRace]?.headline) || data.dispatch.headline}</div>
+            <div className="hud-title mt-2">{(voiceRace && factionDispatch?.raceId === voiceRace && factionDispatch.headline) || data.dispatch.headline}</div>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              {((voiceRace && factionDispatches[voiceRace]?.lines) || data.dispatch.lines).map((l) => <li key={l}>▸ {l}</li>)}
+              {((voiceRace && factionDispatch?.raceId === voiceRace && factionDispatch.lines) || data.dispatch.lines).map((l) => <li key={l}>▸ {l}</li>)}
             </ul>
           </div>
         )}
