@@ -29,6 +29,14 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
+  head: () => ({ meta: [
+    { title: "Command Administration — War On Memecoins" },
+    { name: "description", content: "Authorized command administration for War On Memecoins." },
+    { property: "og:title", content: "Command Administration — War On Memecoins" },
+    { property: "og:description", content: "Authorized command administration for War On Memecoins." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminLayout,
 });
 

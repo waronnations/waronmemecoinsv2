@@ -62,3 +62,4 @@ use the editor.
 - Claim Center separates multi-asset vault rewards from legacy game rewards rather than merging ledgers, because their balances and settlement paths are distinct.
 - Synthesized effects share one lazy audio context with master-gain muting and hidden-page suspension, because unsupported audio must never break game actions.
 - The recruit briefing uses existing commander artwork, device-persisted completion and reduced-motion transitions, because onboarding must remain skippable without a wallet.
+- Faction dispatches use only the public snapshot's factual dispatch, shared metric caching and coalesced bounded AI calls; permanent gateway denials pause inference so browsing cannot repeatedly spend on failures.

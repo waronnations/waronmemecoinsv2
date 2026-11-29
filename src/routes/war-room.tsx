@@ -188,14 +188,14 @@ function WarRoomPage() {
         )}
       </section>
 
-      <div className="mx-auto grid max-w-3xl gap-3 px-4">
+      <div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-3 px-4">
         <div className="grid grid-cols-2 gap-3">
-          <div className="hud-card p-3">
+          <div className="hud-card min-w-0 p-3">
             <div className="hud-label">Faction volume routed · 24h</div>
             <div className="mt-1 text-xl font-black neon-text-amber">{data ? fmtUsd(data.factionVolumeUsd) : "—"}</div>
             <div className="text-[11px] text-muted-foreground">Whole TON market {data ? fmtUsd(data.marketVolumeUsd) : "—"}</div>
           </div>
-          <div className="hud-card p-3">
+          <div className="hud-card min-w-0 p-3">
             <div className="hud-label flex items-center gap-1"><Shield className="h-3 w-3" /> Trade shielding</div>
             <div className="mt-1 text-xl font-black text-neon-cyan">−{data?.radiation.shield ?? 0} rad</div>
             <div className="text-[11px] text-muted-foreground">Faction trading blocks up to 15 points</div>
@@ -223,16 +223,16 @@ function WarRoomPage() {
         </div>
 
         {data?.dispatch && (
-          <div className="hud-card p-3">
+          <div className="hud-card min-w-0 p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="hud-label">
                 {voiceRace && factionDispatch?.raceId === voiceRace
                   ? `${factionDispatch.emblem} ${factionDispatch.factionName} · ${factionDispatch.source === "ai" ? "Field Wire" : "HQ Relay"}`
                   : "War Correspondent · Dispatch"}
               </div>
-              {dispatchLoading && <span className="hud-label text-neon-cyan">Tuning…</span>}
+              {voiceRace && (dispatchLoading || factionDispatch?.raceId !== voiceRace) && <span className="hud-label shrink-0 text-neon-cyan">Tuning…</span>}
             </div>
-            <div className="nav-scroll mt-2 flex gap-1.5 pb-1" role="tablist" aria-label="Dispatch voice">
+            <div className="nav-scroll mt-2 flex w-full min-w-0 gap-1.5 pb-1" role="tablist" aria-label="Dispatch voice">
               <ActionButton role="tab" aria-selected={voiceRace === null} onClick={() => setVoiceRace(null)} className={cn("hud-chip shrink-0", voiceRace === null && "border-neon-cyan text-neon-cyan")}>HQ</ActionButton>
               {ALL_RACES.map((r) => (
                 <ActionButton key={r.id} role="tab" aria-selected={voiceRace === r.id} onClick={() => setVoiceRace(r.id)} className={cn("hud-chip shrink-0", voiceRace === r.id && "border-neon-cyan text-neon-cyan")}>

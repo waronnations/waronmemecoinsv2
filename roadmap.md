@@ -1,10 +1,12 @@
 # Roadmap — WAR ON MEMECOINS production build
 
 ## Approved completion pass
-- [ ] Fix and verify coin taps on mobile and desktop without a connected wallet.
-- [ ] Finish lazy audio, global action feedback, cinematic briefing, and last-stand presentation.
-- [ ] Audit existing Citadel/recon implementation and complete only executable, tested mechanics.
-- [ ] Run the full test suite and guest smoke checks; keep external money/feed/session dependencies explicitly blocked.
+- [x] SDK-free burn-address validation; live coin ranks 1/3/96/100 and two-coin battle dialogs checked at 360×599 and 1280×1800 without a wallet.
+- [x] Shared lazy effects/soundscape context, immediate master mute, hidden-page suspension, keyboard/pointer feedback, persistent three-scene briefing, and critical-radiation last-stand presentation.
+- [x] Citadel/recon audit: fortification already debits the vault atomically; Recon Drone already increases OPS hit chance. Added fortification success/error feedback without inventing speed/defense mechanics.
+- [x] Full suite: 83 files / 462 tests passed; live faction dispatch, audio toggle, coin detail, battle dialog and guest briefing checked with no runtime errors or horizontal overflow.
+- [ ] Signed-wallet and Telegram payout/fortification checks — blocked by a real authorized Telegram-linked wallet session and funded asset configuration.
+- [ ] Remaining on-chain deployment/feed integrations below stay disabled until their named external requirements exist; no synthetic settlement or balances.
 
 ## Continuation UI integrations
 - [x] Token Detail unknown-proof chips and evidence-safe admission adapter, checked on mobile/desktop.
@@ -32,7 +34,7 @@ HUD classes + theme tokens, and adds no client-side secrets.
 - [x] Pure pricing module `src/lib/money/wardog-pricing.ts`: 20% off when paying with WARDOG
 - [x] Armory charges the discounted WARDOG price (server-side) and shows it
 - [ ] War Map sector claims payable in WARDOG — needs jetton-payment settlement (money paths are off)
-- [ ] Citadel fortifications payable in WARDOG — the fortification mechanic doesn't exist yet
+- [x] Citadel fortifications payable from the existing WARDOG syndicate vault — atomic level/balance update exists, pure pricing/role tests pass; live funded-session check remains pending.
 - [x] "Get $WARDOG (20% OFF)" shortcut opens Quick Swap with WARDOG pre-selected when a WARDOG purchase is short
 - [x] 50% burn / 50% War Vault split on every in-game WARDOG spend (Armory, syndicate buffs/shields, AI art) with a `wardog_burns` audit row per spend
 - [ ] Execute queued burns on-chain from the Claim Treasury to the burn address — needs treasury signing set up (money paths)
@@ -80,24 +82,25 @@ HUD classes + theme tokens, and adds no client-side secrets.
 - [x] Treaty signing UI + storage, and applying the Oathbreaker penalty at settlement (nukes, battlefield strikes, weekly Glory)
 
 ## Phase 6 — Persistence & storytelling
-- [ ] On-chain Season Artifacts at the end of each Apocalypse
+- [ ] On-chain Season Artifacts at the end of each Apocalypse — requires a deployed collection/mint authority and an executable end-of-season mint path.
 - [x] War Correspondent dispatch on the War Room from live public data (`src/lib/war-room/dispatch.ts`, tested)
-- [ ] AI-written faction-voice dispatches
+- [x] AI-written faction-voice dispatches for all 12 factions; live CATS wire verified, shared 10-minute cache/coalescing, bounded requests and factual fallback on unavailable feeds/denials.
 
 ## Phase 7 — Audio & feel
-- [ ] Full Web Audio suite with lazy init
+- [x] Full synthesized Web Audio effects and opt-in radar/Geiger ambience with one lazy context, immediate master muting and unsupported-audio fallback.
 - [x] Master mute in TopBar (saved, `src/lib/audio/mute.ts`)
-- [ ] Haptics on every major action
+- [x] Global pointer/keyboard action haptics plus semantic combat, claim, modal and fortification feedback; physical Telegram-device feel remains part of the live Mini App check.
 
 ## Phase 8 — Memorability pass
-- [ ] Cinematic first-time onboarding
+- [x] Three-scene Putya recruit briefing, skippable and device-persisted; mobile/desktop completion and revisit checked with reduced motion.
 - [x] Kill Feed / War Feed with personality (+ Putya lines when enabled)
-- [ ] Apocalypse "last stand" moments, titles, frames, animated emblems, rare victory effects
-- [ ] Big-win euphoria / big-loss sting; friction pass on money & combat actions
+- [x] Critical-radiation Last Stand title, danger frame and animated skull using existing radiation rules; no new economic bonuses.
+- [x] Big-win/big-loss synthesized stingers and semantic haptics on battle send/error, plus fortification feedback; real wallet settlement verification remains pending.
 
 ## Phase 9 — Final hardening
-- [ ] Full test suite green, dead code removed, roadmap final
-- [ ] E2E smoke: guest, wallet-connected, Telegram Mini App
+- [x] Full existing suite green (462 tests), content-route metadata audited, coin SDK dependency removed and roadmap reconciled.
+- [x] E2E guest smoke: phone/desktop coins, battle preview, briefing, faction dispatch, mute and overflow checks.
+- [ ] E2E wallet-connected and Telegram Mini App — requires a real authorized wallet/Telegram session; no financial execution claimed from guest tests.
 
 ---
 
