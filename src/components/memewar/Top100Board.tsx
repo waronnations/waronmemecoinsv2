@@ -12,11 +12,9 @@ import { haptic } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
 import { TokenDetailModal } from "@/components/market/TokenDetailModal";
 import { useActiveCalls } from "@/hooks/use-active-calls";
-import { CallChip } from "@/components/calls/CallChip";
 import { ActionButton } from "@/components/ActionButton";
 
 type Filter = "all" | "mine" | "apex" | "cull";
-const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toFixed(0)}`);
 const TIERS: { id: TopTier; label: string; icon: typeof Crown; tone: string }[] = [
   { id: "apex", label: "Apex Titans · #1–10", icon: Crown, tone: "text-neon-cyan" },
   { id: "frontline", label: "Frontline · #11–95", icon: Swords, tone: "text-foreground" },
@@ -51,7 +49,7 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
         ))}
       </div>
 
-      {loading && !data && <div className="grid grid-cols-4 gap-2">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="hud-card aspect-square animate-pulse" />)}</div>}
+      {loading && !data && <div className="grid grid-cols-5 gap-1.5">{Array.from({ length: 15 }).map((_, i) => <div key={i} className="hud-card aspect-square animate-pulse" />)}</div>}
       {data?.error && coins.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Market feed is offline. Try again in a minute.</p>}
       {data && shown.length === 0 && coins.length > 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">{filter === "mine" ? "None of your coins are in the Top 100 yet. Connect a wallet or deploy troops." : "Nothing here right now."}</p>
@@ -67,22 +65,24 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
               <span className="flex items-center gap-1"><Icon className="h-3.5 w-3.5" /> {t.label}</span>
               {t.id === "deathrow" && <span>Cull in {countdown(nextSundayUtc(now) - now)}</span>}
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-5 gap-1.5">
               {list.map((c) => {
                 const mine = owned.has(c.master);
                 const call = calls.get(c.master);
                 return (
                   <ActionButton key={c.master} type="button" onClick={() => { haptic("light"); setOpen(c.master); onPick?.(c); }}
-                    className={cn("hud-card relative flex min-w-0 flex-col items-center gap-1 p-1.5 text-center",
+                    aria-label={`#${c.rank} ${c.symbol}${mine ? ", deployed" : ""}${call ? ", active call" : ""}`}
+                    className={cn("hud-card relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-center",
                       t.id === "apex" && "border-neon-cyan/60", t.id === "deathrow" && "border-destructive/70 animate-pulse", open === c.master && "ring-2 ring-primary")}>
-                    <span className={cn("absolute left-1 top-1 text-[9px] font-black", t.tone)}>#{c.rank}</span>
-                    {mine && <Shield className="absolute right-1 top-1 h-3 w-3 text-neon-green" aria-label="Deployed troops" />}
-                    <CachedTokenImage src={c.image} master={c.master} symbol={c.symbol} venue="stonfi" className="mt-2 h-8 w-8 rounded-full" />
-                    <span className="w-full truncate text-[10px] font-black uppercase">{c.symbol}</span>
-                    <span className="text-[9px] text-muted-foreground">{usd(c.volume24hUsd)}</span>
-                    <div className="flex h-5 w-full items-center justify-center">
-                      {call && <CallChip call={call} compact />}
-                    </div>
+                    <span className={cn("absolute left-1 top-0.5 text-[8px] font-black leading-none", t.tone)}>#{c.rank}</span>
+                    {(mine || call) && (
+                      <span className="absolute right-1 top-1 flex items-center gap-0.5">
+                        {call && <span className="h-1.5 w-1.5 rounded-full bg-neon-amber animate-pulse" aria-label="Active call" />}
+                        {mine && <Shield className="h-2.5 w-2.5 text-neon-green" aria-label="Deployed troops" />}
+                      </span>
+                    )}
+                    <CachedTokenImage src={c.image} master={c.master} symbol={c.symbol} venue="stonfi" className="mt-2 h-6 w-6 rounded-full" />
+                    <span className="w-full truncate text-[9px] font-black uppercase leading-tight">{c.symbol}</span>
                   </ActionButton>
                 );
               })}
@@ -90,7 +90,7 @@ export function Top100Board({ owned, onPick }: { owned: Set<string>; onPick?: (c
           </div>
         );
       })}
-      <TokenDetailModal coin={coins.find((c) => c.master === open) ?? null} owned={!!open && owned.has(open)} onClose={() => setOpen(null)} />
+      <TokenDetailModal coin={coins.find((c) => c.master === open) ?? null} owned={!!open && owned.has(open)} call={open ? calls.get(open) : undefined} onClose={() => setOpen(null)} />
     </section>
   );
 }
