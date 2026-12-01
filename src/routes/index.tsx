@@ -229,7 +229,7 @@ function WaronMergePage() {
   return (
     <div className="app-shell hud-shell mx-auto flex max-w-lg flex-col text-foreground">
       <Toaster position="top-center" theme="dark" richColors />
-      <TopBar state={game.state} />
+      <TopBar state={game.state} session={session} onArmory={() => { setTab("play"); setWarSub("ops"); }} onProfile={() => { setTab("base"); setBaseSub("profile"); }} />
       {tab !== "play" && (
         <div className="px-3 pt-2">
           <ApocalypseTicker />

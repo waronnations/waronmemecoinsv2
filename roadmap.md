@@ -1,5 +1,10 @@
 # Roadmap — WAR ON MEMECOINS production build
 
+## Commander profile follow-up
+- [ ] Separate Glory from Telegram Stars; connect the header to the authenticated Telegram profile and a Commander Dossier.
+- [ ] Display live connected-wallet holdings separately from game balances; expose supply inventory and Armory shortcuts without inventing personal Stars or Telegram gifts.
+- [ ] Live Telegram/connected-wallet profile checks — requires an authorized Telegram session and wallet; personal Stars balances and private Telegram gifts are not available through Mini App login.
+
 ## Approved completion pass
 - [x] SDK-free burn-address validation; live coin ranks 1/3/96/100 and two-coin battle dialogs checked at 360×599 and 1280×1800 without a wallet.
 - [x] Shared lazy effects/soundscape context, immediate master mute, hidden-page suspension, keyboard/pointer feedback, persistent three-scene briefing, and critical-radiation last-stand presentation.

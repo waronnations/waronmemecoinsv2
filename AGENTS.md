@@ -63,3 +63,4 @@ use the editor.
 - Synthesized effects share one lazy audio context with master-gain muting and hidden-page suspension, because unsupported audio must never break game actions.
 - The recruit briefing uses existing commander artwork, device-persisted completion and reduced-motion transitions, because onboarding must remain skippable without a wallet.
 - Faction dispatches use only the public snapshot's factual dispatch, shared metric caching and coalesced bounded AI calls; permanent gateway denials pause inference so browsing cannot repeatedly spend on failures.
+- Commander Dossier uses the existing authenticated Telegram session and address-keyed public wallet reads; game credits, on-chain holdings and Telegram checkout remain separate because Mini App login does not expose personal Stars balances or private gifts.

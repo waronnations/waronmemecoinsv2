@@ -1,6 +1,6 @@
 // src/components/TopBar.tsx
 import { motion } from "framer-motion";
-import { Star, Wallet, Swords, Volume2, VolumeX } from "lucide-react";
+import { Medal, Wallet, Swords, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isMuted, onMuteChange, setMuted } from "@/lib/audio/mute";
 import { type GameState } from "@/lib/game-state";
@@ -11,21 +11,26 @@ import { BunkerButton } from "@/components/bunker/BunkerButton";
 import { ActionButton } from "@/components/ActionButton";
 import { WardogTierBadge } from "@/components/money/WardogTierBadge";
 import { useWardogTier } from "@/lib/money/use-wardog-tier";
+import type { SessionState } from "@/hooks/use-telegram-session";
+import { CommanderDossier } from "@/components/profile/CommanderDossier";
 
-export function TopBar({ state }: { state: GameState }) {
+export function TopBar({ state, session, onArmory, onProfile }: { state: GameState; session: SessionState; onArmory: () => void; onProfile: () => void }) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const user = session.status === "authenticated" ? session.user : null;
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const { rank, next, progress } = getRank(state.glory);
   const level = getLevel(state.glory);
   const { connected, address, connectWallet, disconnectWallet } = usePayments();
   const tier = useWardogTier(connected ? address : null);
 
   return (
-    <div className="hud-bar sticky top-0 z-30 border-b px-3 py-3 backdrop-blur-xl">
+    <><div className="hud-bar sticky top-0 z-30 border-b px-3 py-3 backdrop-blur-xl">
       <div className="mx-auto max-w-md">
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
-            <div className="grid h-11 w-11 place-items-center rounded-xl border border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan shadow-[0_0_18px_-6px_var(--neon-cyan)]">
-              <Swords className="h-6 w-6" />
-            </div>
+            <ActionButton aria-label="Open Commander Dossier" title={user?.username ? `@${user.username} · Commander Dossier` : "Commander Dossier"} onClick={() => setProfileOpen(true)} className="grid h-11 w-11 place-items-center overflow-hidden rounded-lg border border-primary bg-primary/10 text-primary">
+              {user?.photoUrl && failedPhoto !== user.photoUrl ? <img src={user.photoUrl} alt="" className="h-full w-full object-cover" onError={() => setFailedPhoto(user.photoUrl)} /> : <Swords className="h-6 w-6" />}
+            </ActionButton>
           </div>
 
           <div className="min-w-0 flex-1">
@@ -37,6 +42,7 @@ export function TopBar({ state }: { state: GameState }) {
                 <div className="text-[0.65rem] font-bold uppercase tracking-wider text-muted-foreground">
                   {rank.name} · Level {level}
                 </div>
+                {user && <div className="max-w-32 truncate text-[10px] text-primary">{user.username ? `@${user.username}` : user.firstName || "Commander"}</div>}
                 <WardogTierBadge view={tier} className="mt-1" />
               </div>
 
@@ -69,7 +75,8 @@ export function TopBar({ state }: { state: GameState }) {
 
           <div className="flex flex-col items-end gap-1.5">
             <div className="flex items-center gap-1.5 rounded-2xl border border-neon-amber/40 bg-neon-amber/10 px-2.5 py-1.5">
-              <Star className="h-3.5 w-3.5 text-neon-amber" />
+              <Medal className="h-3.5 w-3.5 text-neon-amber" />
+              <span className="text-[8px] font-bold uppercase text-neon-amber">Glory</span>
               <motion.span
                 key={state.glory}
                 initial={{ opacity: 0.5, y: 3 }}
@@ -109,6 +116,7 @@ export function TopBar({ state }: { state: GameState }) {
         </div>
       </div>
     </div>
+    {profileOpen && <CommanderDossier state={state} session={session} onClose={() => setProfileOpen(false)} onArmory={() => { setProfileOpen(false); onArmory(); }} onProfile={() => { setProfileOpen(false); onProfile(); }} />}</>
   );
 }
 
