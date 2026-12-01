@@ -61,8 +61,11 @@ export function StakingTab({ citadel = 1 }: { citadel?: number }) {
         <div className="space-y-1.5">
           {pools.slice(0, 8).map((p, i) => (
             <button key={p.address} type="button" onClick={() => setSel(i)} className={`hud-card flex w-full items-center justify-between gap-2 p-2 text-left ${i === sel ? "ring-1 ring-primary" : ""}`}>
-              <div className="min-w-0"><div className="truncate text-xs font-black">{p.name}</div><div className="text-[10px] text-muted-foreground">TVL {gram(p.tvl)} GRAM · min {gram(p.minStake)}</div></div>
-              <span className="hud-chip text-neon-green">{p.apy.toFixed(1)}% APY</span>
+              <div className="min-w-0">
+                <div className="truncate text-xs font-black">{p.name}</div>
+                <div className="text-[10px] text-muted-foreground">{p.tvl !== "0" ? `TVL ${gram(p.tvl)} GRAM · ` : ""}min {gram(p.minStake)} GRAM</div>
+              </div>
+              <span className={`hud-chip shrink-0 ${p.apy > 0 ? "text-neon-green" : "text-muted-foreground"}`}>{p.apy > 0 ? `${p.apy.toFixed(1)}% APY` : "Live APY —"}</span>
             </button>
           ))}
         </div>

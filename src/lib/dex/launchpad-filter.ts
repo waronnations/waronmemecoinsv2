@@ -2,11 +2,14 @@
 // check passes; anything unknown is rejected, never assumed safe.
 import { isCanonicalBurnAddress as isBurnAddress } from "@/lib/onchain/burn-address";
 
-export type LaunchpadId = "groyp" | "x1000" | "blum" | "topblast" | "tonfun";
+export type LaunchpadId = "groyp" | "x1000" | "uranus" | "blum" | "topblast" | "tonfun";
+
+export const URANUS_CA = "EQADrmmIS8Nk2tkRQMEuJkoeO07X8d3KiFbTFXg7VxUH9bhf";
 
 export const LAUNCHPADS: Record<LaunchpadId, { badge: string }> = {
   groyp: { badge: "Groyp Pad" },
   x1000: { badge: "x1000 Fair" },
+  uranus: { badge: "Uranus" },
   blum: { badge: "Blum" },
   topblast: { badge: "TopBlast" },
   tonfun: { badge: "TON.fun" },

@@ -40,6 +40,7 @@ function Body({ coin, owned, call }: { coin: TopCoin; owned: boolean; call?: Act
   const swapKey = swapAssets().find((a) => a.address === coin.master)?.key as SwapAssetKey | undefined;
   const TierIcon = coin.tier === "apex" ? Crown : coin.tier === "deathrow" ? Skull : Swords;
   const ch = intel?.change24h;
+  const venues = intel?.venues.length ? intel.venues : coin.liquidityUsd > 0 ? ["STON.fi"] : [];
   const encodedMaster = encodeURIComponent(coin.master);
   const externalLinks = [
     { label: "Tonviewer", href: `https://tonviewer.com/${encodedMaster}` },
@@ -62,14 +63,14 @@ function Body({ coin, owned, call }: { coin: TopCoin; owned: boolean; call?: Act
         <div className="hud-card p-2"><div className="hud-label">Liquidity</div><b>{usd(coin.liquidityUsd)}</b></div>
       </div>
 
-      <Suspense fallback={null}><TokenProofChips /></Suspense>
+      <Suspense fallback={null}><TokenProofChips audit={intel?.audit} /></Suspense>
 
       {intel && <p className="hud-card p-2 text-center text-[11px] text-muted-foreground">{intel.momentum.blurb}{intel.volumeX > 0 && ` Volume ${intel.volumeX}× its 2-week average.`}</p>}
       {!intel && !loading && <p className="text-center text-[11px] text-muted-foreground">Live market intel is offline — no momentum modifier applied.</p>}
 
-      {intel && intel.venues.length > 0 && (
+      {venues.length > 0 && (
         <div><div className="hud-label mb-1">Liquidity venues</div>
-          <div className="flex flex-wrap gap-1">{intel.venues.map((v) => <span key={v} className="hud-chip relative pr-4 text-[10px] font-bold">{v}<VenueBadge venue={venueOf(v)} className="bottom-auto right-0.5 top-1/2 -translate-y-1/2" /></span>)}</div></div>
+          <div className="flex flex-wrap gap-1.5">{venues.map((v) => <span key={v} className="hud-chip relative pr-5 text-[10px] font-bold">{v}<VenueBadge venue={venueOf(v)} className="bottom-auto right-1 top-1/2 -translate-y-1/2" /></span>)}</div></div>
       )}
 
       <p className="text-center text-[11px] text-muted-foreground">{owned ? "Your troops are deployed here — battle it from your army above." : "Not in your army yet."}</p>

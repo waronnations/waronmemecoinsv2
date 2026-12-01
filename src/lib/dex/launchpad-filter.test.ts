@@ -15,6 +15,11 @@ describe("anti-rug admission", () => {
   it("rejects unknown launchpads", () => expect(admitToken({ ...ok, launchpad: null }).admitted).toBe(false));
   it("rejects non-standard supply", () => expect(admitToken({ ...ok, totalSupply: 420_000_000 }).admitted).toBe(false));
   it("accepts 100M supply", () => expect(admitToken({ ...ok, totalSupply: 100_000_000 }).admitted).toBe(true));
+  it("admits a clean Uranus launchpad coin with its badge", () => {
+    const a = admitToken({ ...ok, launchpad: "uranus" });
+    expect(a.admitted).toBe(true);
+    expect(a.badge).toBe("Uranus");
+  });
   it("rejects a live admin key", () => expect(admitToken({ ...ok, adminAddress: "0:" + "1".repeat(64) }).admitted).toBe(false));
   it("rejects unreadable admin", () => expect(admitToken({ ...ok, adminAddress: undefined }).admitted).toBe(false));
   it("rejects partly unlocked LP", () => expect(admitToken({ ...ok, lpBurnedOrLockedShare: 0.9 }).admitted).toBe(false));
