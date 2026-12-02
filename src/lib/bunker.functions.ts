@@ -104,3 +104,14 @@ export const pledgeLpFn = createServerFn({ method: "POST" })
       return { pledges: null, error: message(e, "Couldn't record the pledge") };
     }
   });
+
+/** Public: Tonstakers APY vs live $LOCKET 3% GRAM reflection telemetry. */
+export const getYieldMatrixFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getYieldMatrixData } = await import("@/lib/bunker/yield-matrix.server");
+  try {
+    return { snapshot: await getYieldMatrixData(), error: null as string | null };
+  } catch (e) {
+    console.error("[yield-matrix]", e);
+    return { snapshot: null, error: "Yield telemetry unavailable right now" };
+  }
+});

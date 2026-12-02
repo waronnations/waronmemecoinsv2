@@ -14,7 +14,7 @@ import { useWardogTier } from "@/lib/money/use-wardog-tier";
 import type { SessionState } from "@/hooks/use-telegram-session";
 import { CommanderDossier } from "@/components/profile/CommanderDossier";
 
-export function TopBar({ state, session, onArmory, onProfile }: { state: GameState; session: SessionState; onArmory: () => void; onProfile: () => void }) {
+export function TopBar({ state, session, onArmory, onProfile, onReplayIntro }: { state: GameState; session: SessionState; onArmory: () => void; onProfile: () => void; onReplayIntro?: () => void }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const user = session.status === "authenticated" ? session.user : null;
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
@@ -116,7 +116,7 @@ export function TopBar({ state, session, onArmory, onProfile }: { state: GameSta
         </div>
       </div>
     </div>
-    {profileOpen && <CommanderDossier state={state} session={session} onClose={() => setProfileOpen(false)} onArmory={() => { setProfileOpen(false); onArmory(); }} onProfile={() => { setProfileOpen(false); onProfile(); }} />}</>
+    {profileOpen && <CommanderDossier state={state} session={session} onClose={() => setProfileOpen(false)} onArmory={() => { setProfileOpen(false); onArmory(); }} onProfile={() => { setProfileOpen(false); onProfile(); }} onReplayIntro={onReplayIntro ? () => { setProfileOpen(false); onReplayIntro(); } : undefined} />}</>
   );
 }
 

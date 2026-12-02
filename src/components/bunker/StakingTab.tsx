@@ -9,6 +9,7 @@ import { getStakingPoolsFn } from "@/lib/staking.functions";
 import { depositAmount, toNanoStr, NANO } from "@/lib/staking/staking";
 import { survivorWeight } from "@/lib/syndicate/rules";
 import { TacticalSection } from "@/components/ui/TacticalModal";
+import { YieldIntelligenceMatrix } from "./YieldIntelligenceMatrix";
 
 const gram = (nano: string | bigint) => Number(BigInt(nano) / NANO).toLocaleString();
 
@@ -54,6 +55,7 @@ export function StakingTab({ citadel = 1 }: { citadel?: number }) {
 
   return (
     <div className="space-y-3">
+      <YieldIntelligenceMatrix />
       {!live && <p className="hud-card p-2 text-[11px] text-muted-foreground">{data?.paused ? "Staking live path paused — setup is incomplete." : "Preview mode — survivor weight estimates only, no live deposits yet."}</p>}
       <TacticalSection label="Verified pools">
         {loading && <div className="hud-card skeleton-shimmer h-16" />}
@@ -65,7 +67,9 @@ export function StakingTab({ citadel = 1 }: { citadel?: number }) {
                 <div className="truncate text-xs font-black">{p.name}</div>
                 <div className="text-[10px] text-muted-foreground">{p.tvl !== "0" ? `TVL ${gram(p.tvl)} GRAM · ` : ""}min {gram(p.minStake)} GRAM</div>
               </div>
-              <span className={`hud-chip shrink-0 ${p.apy > 0 ? "text-neon-green" : "text-muted-foreground"}`}>{p.apy > 0 ? `${p.apy.toFixed(1)}% APY` : "Live APY —"}</span>
+              <span className={`hud-chip shrink-0 ${p.apy > 0 ? "text-neon-green" : "text-muted-foreground"}`}>
+                {p.apy > 0 ? `${p.apySource === "reference" ? "~" : ""}${p.apy.toFixed(1)}% APY` : "Live APY —"}
+              </span>
             </button>
           ))}
         </div>

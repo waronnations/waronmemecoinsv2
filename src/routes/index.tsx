@@ -1,7 +1,6 @@
 // src/routes/index.tsx
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Toaster, toast } from "sonner";
 
 import { useGame } from "@/lib/game/use-game";
@@ -13,18 +12,13 @@ import { useLeaderboard, useServerProgress } from "@/hooks/use-server-progress";
 import { useNotificationScheduler } from "@/hooks/use-notification-scheduler";
 import { useGameHandlers } from "@/hooks/use-game-handlers";
 import { TopBar } from "@/components/TopBar";
-import { SubTabBar } from "@/components/game/SubTabBar";
-import { LayoutGrid, ClipboardList, Crosshair } from "lucide-react";
-import { PrimaryTabBar, type PrimaryTab } from "@/components/game/PrimaryTabBar";
 import { GameModals } from "@/components/game/GameModals";
 import { IntroSequence } from "@/components/intro/IntroSequence";
-import { PlayTab } from "@/components/game/tabs/PlayTab";
-import { OpsTab } from "@/components/game/tabs/OpsTab";
-import { WorldTab, type WorldSub } from "@/components/game/tabs/WorldTab";
-import { EarnTab, type EarnSub } from "@/components/game/tabs/EarnTab";
-import { BaseTab, type BaseSub } from "@/components/game/tabs/BaseTab";
-import { SeasonTab } from "@/components/game/tabs/SeasonTab";
-import { BattlefieldTab } from "@/components/battlefield/BattlefieldTab";
+import { MemeWarBoard } from "@/components/memewar/MemeWarBoard";
+import { WarCommandDeck, type DeckJump } from "@/components/command/WarCommandDeck";
+import { TacticalBottomDock } from "@/components/nav/TacticalBottomDock";
+import { CommandModuleModal, type CommandModalId } from "@/components/nav/CommandModuleModal";
+import type { EarnSub } from "@/components/game/tabs/EarnTab";
 import { PutyaCompanion } from "@/components/putya/PutyaCompanion";
 import { CommandBriefing, briefingKey } from "@/components/briefing/CommandBriefing";
 import { ApocalypseTicker } from "@/components/apocalypse/ApocalypseTicker";
@@ -58,11 +52,8 @@ export const Route = createFileRoute("/")({
 
 function WaronMergePage() {
   const game = useGame();
-  const [tab, setTab] = useState<PrimaryTab>("play");
-  const [warSub, setWarSub] = useState<"board" | "ops" | "battlefield">("board");
-  const [worldSub, setWorldSub] = useState<WorldSub>("nations");
+  const [activeModal, setActiveModal] = useState<CommandModalId | null>(null);
   const [earnSub, setEarnSub] = useState<EarnSub>("vault");
-  const [baseSub, setBaseSub] = useState<BaseSub>("profile");
   const [showDaily, setShowDaily] = useState(false);
   const [showBriefing, setShowBriefing] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -119,8 +110,7 @@ function WaronMergePage() {
       window.sessionStorage.setItem("intro-seen", "1");
       window.localStorage.setItem("won:recruit-briefing", "1");
     } catch { /* storage blocked */ }
-    setTab("play");
-    setWarSub("board");
+    setActiveModal(null);
     if (!game.state.hasSeenTutorial) {
       if (typeof game.grantStarterPack === "function") game.grantStarterPack();
       else game.dismissTutorial?.();
@@ -139,15 +129,13 @@ function WaronMergePage() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [authenticated, forceSync]);
 
-  // Telegram top-bar back button: sub-view -> War board -> close.
+  // Telegram top-bar back button: close open command modal -> stay on War board.
   useTelegramBackButton(
     showBriefing
       ? null
-      : tab !== "play"
-        ? () => setTab("play")
-        : warSub !== "board"
-          ? () => setWarSub("board")
-          : null,
+      : activeModal !== null
+        ? () => setActiveModal(null)
+        : null,
   );
 
   const closeBriefing = useCallback(() => {
@@ -161,7 +149,7 @@ function WaronMergePage() {
 
   const ranksSyncedRef = useRef(false);
   useEffect(() => {
-    if (tab !== "season" || !authenticated) {
+    if (activeModal !== "apocalypse" || !authenticated) {
       ranksSyncedRef.current = false;
       return;
     }
@@ -177,7 +165,7 @@ function WaronMergePage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, authenticated]);
+  }, [activeModal, authenticated]);
 
   useEffect(() => {
     if (!lastError) return;
@@ -194,7 +182,17 @@ function WaronMergePage() {
   const missionsBadge =
     (game.state.dailyQuests?.filter((q) => q.progress >= q.target && !q.claimed)
       .length ?? 0) +
-    (game.state.tasks?.filter((t) => t.done && !t.claimed).length ?? 0);
+    (game.state.tasks?.filter((t) => t.done && !t.claimed).length ?? 0) +
+    (game.canClaimDaily() ? 1 : 0);
+
+  const handleDeckJump = useCallback((to: DeckJump) => {
+    if (to === "swap") {
+      setEarnSub("swap");
+      setActiveModal("rewards");
+    } else if (to === "bunker") {
+      setActiveModal("bunker");
+    }
+  }, []);
 
   const serverReady = authenticated && syncStatus === "ready";
 
@@ -229,12 +227,16 @@ function WaronMergePage() {
   return (
     <div className="app-shell hud-shell mx-auto flex max-w-lg flex-col text-foreground">
       <Toaster position="top-center" theme="dark" richColors />
-      <TopBar state={game.state} session={session} onArmory={() => { setTab("play"); setWarSub("ops"); }} onProfile={() => { setTab("base"); setBaseSub("profile"); }} />
-      {tab !== "play" && (
-        <div className="px-3 pt-2">
-          <ApocalypseTicker />
-        </div>
-      )}
+      <TopBar
+        state={game.state}
+        session={session}
+        onArmory={() => setActiveModal("armory")}
+        onProfile={() => setActiveModal("profile")}
+        onReplayIntro={() => setShowIntro(true)}
+      />
+      <div className="px-3 pt-2">
+        <ApocalypseTicker />
+      </div>
 
       {authenticated && syncStatus !== "ready" && (
         <div className="px-3 pt-1">
@@ -247,135 +249,43 @@ function WaronMergePage() {
         </div>
       )}
 
-      <main className="app-main flex-1 overflow-y-auto px-3 pt-2 pb-20">
-        {tab === "play" && (
-          <SubTabBar
-            tabs={[
-              { id: "board" as const, label: "Coin board", icon: LayoutGrid },
-              { id: "ops" as const, label: "Operations", icon: ClipboardList },
-              { id: "battlefield" as const, label: "Battlefield", icon: Crosshair },
-            ]}
-            value={warSub}
-            onChange={setWarSub}
-          />
-        )}
-        <AnimatePresence mode="wait">
-          {tab === "play" && warSub === "board" && (
-            <motion.div
-              key="play"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="space-y-2"
-            >
-              <PlayTab onOpenSwap={() => { setEarnSub("swap"); setTab("earn"); }} />
-            </motion.div>
-          )}
-
-          {tab === "play" && warSub === "ops" && (
-            <motion.div
-              key="ops"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="space-y-4"
-            >
-              <OpsTab state={game.state} />
-            </motion.div>
-          )}
-
-          {tab === "play" && warSub === "battlefield" && (
-            <motion.div
-              key="battlefield"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-            >
-              {/* ── ONLY CHANGE: pass onRewardClaimed so TopBar updates after battle ── */}
-              <BattlefieldTab
-                state={game.state}
-                onRewardClaimed={async () => {
-                  await forceSync();
-                  await pullFromServer();
-                }}
-              />
-            </motion.div>
-          )}
-
-          {tab === "world" && (
-            <motion.div
-              key="world"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-            >
-              <WorldTab
-                worldSub={worldSub}
-                setWorldSub={setWorldSub}
-                state={game.state}
-                referralCode={game.state.referralCode}
-                onEconomyChange={async () => {
-                  await forceSync();
-                  await pullFromServer();
-                  await refreshLeaderboard();
-                }}
-                onLaunchNuke={handleLaunchNuke}
-              />
-            </motion.div>
-          )}
-
-          {tab === "earn" && (
-            <motion.div
-              key="earn"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-            >
-              <EarnTab
-                earnSub={earnSub}
-                setEarnSub={setEarnSub}
-                game={game}
-                authenticated={authenticated}
-                forceSync={forceSync}
-              />
-            </motion.div>
-          )}
-
-          {tab === "base" && (
-            <motion.div
-              key="base"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-            >
-              <BaseTab
-                baseSub={baseSub}
-                setBaseSub={setBaseSub}
-                state={game.state}
-                authenticated={authenticated}
-                user={session.user}
-              />
-            </motion.div>
-          )}
-          {tab === "season" && (
-            <motion.div key="season" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-              <SeasonTab state={game.state} leaderboard={leaderboard} myUserId={session.user?.id ?? null} authenticated={authenticated} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+      {/* Always-Mounted Unified Single-Page Battlefield */}
+      <main className="app-main flex-1 overflow-y-auto px-3 pt-2 pb-24">
+        <div className="mx-auto w-full max-w-lg space-y-2">
+          <WarCommandDeck onJump={handleDeckJump} />
+          <MemeWarBoard embedded />
+        </div>
       </main>
 
-      <PrimaryTabBar tab={tab} onChange={setTab} missionsBadge={missionsBadge} />
+      <TacticalBottomDock
+        active={activeModal && activeModal !== "profile" ? activeModal : null}
+        onOpen={(mod) => setActiveModal((cur) => (cur === mod ? null : mod))}
+        rewardsBadge={missionsBadge}
+        bunkerReady
+      />
+
+      <CommandModuleModal
+        active={activeModal}
+        onClose={() => setActiveModal(null)}
+        game={game}
+        session={session}
+        authenticated={authenticated}
+        leaderboard={leaderboard}
+        earnSub={earnSub}
+        setEarnSub={setEarnSub}
+        onOpenDaily={() => setShowDaily(true)}
+        forceSync={forceSync}
+        pullFromServer={pullFromServer}
+        refreshLeaderboard={refreshLeaderboard}
+        onLaunchNuke={handleLaunchNuke}
+      />
 
       <PutyaCompanion
         state={game.state}
         authenticated={authenticated}
-        hidden={showIntro || showBriefing}
+        hidden={showIntro || showBriefing || activeModal !== null}
         onOpenBriefing={() => setShowBriefing(true)}
-        onGoBattlefield={() => {
-          setTab("play");
-          setWarSub("battlefield");
-        }}
+        onGoBattlefield={() => setActiveModal("armory")}
         onRestCollect={game.applyRestReward}
       />
 
@@ -386,8 +296,7 @@ function WaronMergePage() {
         onClaimDaily={claimDaily}
         onDeploy={() => {
           closeBriefing();
-          setTab("play");
-          setWarSub("battlefield");
+          setActiveModal("armory");
         }}
         onClose={closeBriefing}
       />

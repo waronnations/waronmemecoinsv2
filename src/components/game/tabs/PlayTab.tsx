@@ -11,6 +11,7 @@ import { DeathClockBanner } from "@/components/arena/DeathClockBanner";
 import { CullBoard } from "@/components/arena/CullBoard";
 import { VaultSplitCard } from "@/components/arena/VaultSplitCard";
 import { ReactorCoreCard } from "@/components/reactor/ReactorCoreCard";
+import { YieldIntelligenceMatrix } from "@/components/bunker/YieldIntelligenceMatrix";
 import { hapticSelect } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +46,7 @@ export function PlayTab({ onOpenSwap }: { onOpenSwap?: () => void }) {
           </button>
         ))}
       </div>
-      {front === "board" ? <MemeWarBoard embedded /> : <><ReactorCoreCard /><VaultSplitCard /><BunkerLpBoard /></>}
+      {front === "board" ? <MemeWarBoard embedded /> : <><YieldIntelligenceMatrix /><ReactorCoreCard /><VaultSplitCard /><BunkerLpBoard /></>}
     </div>
   );
 }

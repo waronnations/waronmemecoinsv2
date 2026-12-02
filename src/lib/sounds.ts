@@ -320,3 +320,37 @@ export function playBigLoss() {
   tone(c, 185, 0.14, 0.22, "sawtooth", 0.045);
   tone(c, 130.81, 0.3, 0.45, "triangle", 0.06);
 }
+
+/** Living Locket double-systole sub-bass heartbeat thud. */
+export function playHeartbeat() {
+  const c = getCtx();
+  if (!c) return;
+  const t0 = c.currentTime;
+  [
+    { offset: 0, startFreq: 62, endFreq: 34, vol: 0.14, dur: 0.16 },
+    { offset: 0.19, startFreq: 72, endFreq: 36, vol: 0.18, dur: 0.22 },
+  ].forEach(({ offset, startFreq, endFreq, vol, dur }) => {
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(startFreq, t0 + offset);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + offset + dur);
+    gain.gain.setValueAtTime(0.0001, t0 + offset);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + offset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + dur);
+    osc.connect(gain);
+    gain.connect(audioOutput(c));
+    osc.start(t0 + offset);
+    osc.stop(t0 + offset + dur + 0.02);
+  });
+}
+
+/** War Room airlock seal release + ascending power lock. */
+export function playAirlockOpen() {
+  const c = getCtx();
+  if (!c) return;
+  tone(c, 180, 0, 0.14, "sawtooth", 0.04);
+  tone(c, 360, 0.08, 0.16, "triangle", 0.055);
+  tone(c, 540, 0.16, 0.28, "triangle", 0.065);
+  tone(c, 810, 0.22, 0.35, "sine", 0.04);
+}

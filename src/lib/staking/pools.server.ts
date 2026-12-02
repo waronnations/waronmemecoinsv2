@@ -10,20 +10,22 @@ export type StakingPool = {
   tvl: string;
   liquidJetton: string | null;
   fallback?: boolean;
+  apySource?: "live" | "reference";
 };
 let cache: { at: number; pools: StakingPool[] } | null = null;
 
-/** Verified TON mainnet staking providers used when live TonAPI is unreachable. No TVL/APY is invented. */
+/** Verified TON mainnet staking providers used when live TonAPI is unreachable. Tonstakers carries its ~13% reference APY label. */
 export const FALLBACK_STAKING_POOLS: StakingPool[] = [
   {
     address: "0:a45b17f28409229b78360e3290420f13e4fe20f90d7e2bf8c4ac6703259e22fa",
     name: "Tonstakers",
     kind: "liquidTF",
-    apy: 0,
+    apy: 13,
     minStake: "1000000000",
     tvl: "0",
     liquidJetton: "EQDNhy-nxYFgUqzfUzImBEP67JqsyMIcyk2S5_RwNNEYku0k",
     fallback: true,
+    apySource: "reference",
   },
   {
     address: "0:a44757069a7b04e393782b4a2d3e5e449f19d16a4986a9e25436e6b97e45a16a",
@@ -61,6 +63,7 @@ export async function stakingPools(): Promise<StakingPool[]> {
     const pools = d.pools.filter((p) => p.verified && isPoolKind(p.implementation)).map((p) => ({
       address: p.address, name: p.implementation === "tf" ? `TON Nominator ${p.address.slice(-4)}` : p.name, kind: p.implementation as PoolKind,
       apy: Math.round(p.apy * 100) / 100, minStake: String(p.min_stake), tvl: String(p.total_amount), liquidJetton: p.liquid_jetton_master ?? null,
+      apySource: "live" as const,
     })).sort((a, b) => Number(BigInt(a.minStake) - BigInt(b.minStake)) || b.apy - a.apy);
     cache = { at: Date.now(), pools: pools.length > 0 ? pools : FALLBACK_STAKING_POOLS };
   } catch (e) {

@@ -1,4 +1,4 @@
-import { Copy, ExternalLink, Gift, Medal, Share2, Star, UserRound, Wallet, RefreshCw } from "lucide-react";
+import { Copy, ExternalLink, Gift, Medal, Play, Share2, Star, UserRound, Wallet, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import type { GameState } from "@/lib/game-state";
 import type { SessionState } from "@/hooks/use-telegram-session";
@@ -12,8 +12,8 @@ import { REFERRAL_BOT } from "@/lib/referrals.shared";
 import { haptic, shareUrl } from "@/lib/telegram";
 import { getLevel, getRank } from "@/lib/ranks";
 
-export function CommanderDossier({ state, session, onClose, onArmory, onProfile }: {
-  state: GameState; session: SessionState; onClose: () => void; onArmory: () => void; onProfile: () => void;
+export function CommanderDossier({ state, session, onClose, onArmory, onProfile, onReplayIntro }: {
+  state: GameState; session: SessionState; onClose: () => void; onArmory: () => void; onProfile: () => void; onReplayIntro?: () => void;
 }) {
   const { connected, address, connectWallet, disconnectWallet } = usePayments();
   const user = session.status === "authenticated" ? session.user : null;
@@ -60,5 +60,6 @@ export function CommanderDossier({ state, session, onClose, onArmory, onProfile 
     </section>
     <section className="mt-4 border-t border-border pt-3"><h3 className="hud-title"><Star className="h-4 w-4" /> Telegram Stars</h3><p className="mt-2 text-xs text-muted-foreground">Your personal Stars balance stays in Telegram. Purchases use Telegram checkout.</p><ActionButton onClick={onArmory} className={`${cta} mt-3 w-full`}><Star className="h-4 w-4" /> Open Armory · Stars & boosts</ActionButton></section>
     <div className="mt-4 grid grid-cols-2 gap-2"><ActionButton onClick={onProfile} className={cta}><UserRound className="h-4 w-4" /> Full profile</ActionButton><ActionButton disabled={!user} onClick={() => { if (user) shareUrl(`https://t.me/${REFERRAL_BOT}?start=${encodeURIComponent(user.referralCode)}`, "Join my squad in War On Memecoins"); }} className={cta}><Share2 className="h-4 w-4" /> Invite squad</ActionButton></div>
+    {onReplayIntro && <ActionButton onClick={onReplayIntro} className={`${cta} mt-2 w-full text-neon-cyan`}><Play className="h-4 w-4" /> Replay Locket Intro</ActionButton>}
   </TacticalModal>;
 }

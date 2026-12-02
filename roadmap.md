@@ -120,7 +120,7 @@ HUD classes + theme tokens, and adds no client-side secrets.
 - [x] Syndicate rules: tiles, citadel, 60/40 fees, harvest, culling, survivor weight (tested)
 - [x] Tactical War Map page (practice claims)
 - [ ] Paid tile claims in GRAM via TonConnect — needs marketing wallet address
-- [ ] TON/GRAM staking — needs a staking provider choice (Tonstakers/Hipo)
+- [x] TON/GRAM staking — Tonstakers (~13% reference APY + live feed) & Yield Intelligence Matrix vs $LOCKET 3% GRAM reflections (`EQBSgq-9i6aJhO1HKUK6BcrvuXIs5i4gN4_E2rukQ41gQtqq`) in Bunker (tested)
 - [ ] AI harvest/culling execution — needs market price feed for RSI
 - [x] War Map → Coin Board synergy: live Citadel Dominance boosts season points (tested)
 - [x] Recon report on return, Rally-your-squad share, map tap/capture sounds
@@ -148,3 +148,10 @@ HUD classes + theme tokens, and adds no client-side secrets.
 - [ ] M4 $PUTYA seal + bond slashing on rekt calls (rules exist in src/lib/calls)
 - [x] M5 16 Cabals seeded, guest-safe syndicate browsing (already in place)
 - [ ] M5 Cabal socials, 360px audit, haptics/SFX pass
+
+## Command Center & Reactor Preview
+- [x] Yield Intelligence Matrix in Bunker comparing Tonstakers staking (~13% APY) vs live $LOCKET 3% GRAM reflections (`src/lib/bunker/yield-matrix.ts`, tested)
+- [x] Living Locket Reactor Intro replacing static 3-slide Putya intro (`src/components/intro/IntroSequence.tsx`, orbiting Jettons, double-systole heartbeat + audio/haptics, Replay Intro in Commander Dossier)
+- [x] Unified Single-Page Command Center with always-mounted Coin Board + 5-button Sticky Bottom Tactical Dock (`TacticalBottomDock.tsx`, `CommandModuleModal.tsx`)
+- [x] Citadel Bunker 33/33/33 Tripartite Fee Split & Satellite Registry architecture preview in `ReactorCoreCard.tsx`
+- [ ] On-chain Citadel Bunker & Satellite Registry Tact contract deployment (awaiting contract deploy + production keys)

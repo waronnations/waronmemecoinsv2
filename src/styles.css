@@ -540,8 +540,61 @@ body {
 .last-stand-emblem { animation: last-stand-beacon 2.8s ease-in-out infinite; }
 @keyframes last-stand-beacon { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .last-stand-emblem { animation: none; } }
-.intro-cta { box-shadow: 0 0 30px color-mix(in oklab, var(--primary) 40%, transparent); animation: intro-breathe 3s ease-in-out infinite; }
+.intro-cta { box-shadow: 0 0 26px color-mix(in oklab, var(--primary) 45%, transparent); animation: intro-cta-glow 2.8s ease-in-out infinite; }
+@keyframes intro-cta-glow { 0%,100% { box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 35%, transparent); } 50% { box-shadow: 0 0 36px color-mix(in oklab, var(--primary) 75%, transparent); } }
 @keyframes intro-breathe { 0%,100% { transform: scale(1); opacity: .8 } 50% { transform: scale(1.06); opacity: 1 } }
+
+/* Living Locket Reactor Intro */
+.locket-stage {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--neon-cyan) 18%, transparent), transparent 58%),
+    var(--background);
+}
+.locket-heart-bloom {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-left: -3.25rem;
+  margin-top: -3.25rem;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--neon-cyan) 70%, transparent) 0%, color-mix(in srgb, var(--neon-cyan) 22%, transparent) 48%, transparent 74%);
+  filter: blur(8px);
+  animation: locket-systole 1.85s ease-in-out infinite;
+}
+.locket-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 7rem;
+  height: 7rem;
+  margin-left: -3.5rem;
+  margin-top: -3.5rem;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1.5px solid color-mix(in srgb, var(--neon-cyan) 65%, transparent);
+  animation: locket-ring 1.85s cubic-bezier(0.18, 0.72, 0.28, 1) infinite;
+}
+.locket-shockwave-delay { animation-delay: 0.22s; }
+@keyframes locket-systole {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  12% { transform: scale(1.16); opacity: 0.95; }
+  22% { transform: scale(1.03); opacity: 0.65; }
+  34% { transform: scale(1.24); opacity: 1; }
+  55% { transform: scale(1); opacity: 0.55; }
+}
+@keyframes locket-ring {
+  0% { transform: scale(0.75); opacity: 0.75; }
+  75% { transform: scale(2.5); opacity: 0; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .locket-heart-bloom,
+  .locket-shockwave { animation: none; opacity: 0.45; }
+}
 
 /* ===== Putya companion ===== */
 .putya-dock {

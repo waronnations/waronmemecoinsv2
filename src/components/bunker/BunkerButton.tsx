@@ -8,6 +8,8 @@ import { useWarRoom } from "@/hooks/use-war-room";
 import { SPLIT, conviction } from "@/lib/apocalypse/vault-split";
 import { BUNKER_LP_RULES } from "@/lib/bunker/lp";
 import { StakingTab } from "@/components/bunker/StakingTab";
+import { YieldIntelligenceMatrix } from "@/components/bunker/YieldIntelligenceMatrix";
+import { ReactorCoreCard } from "@/components/reactor/ReactorCoreCard";
 
 const usd = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: n < 100 ? 2 : 0 })}`;
 
@@ -45,6 +47,8 @@ function BunkerModal({ open, onClose }: { open: boolean; onClose: () => void }) 
         <button type="button" onClick={() => setTab("stake")} className={`hud-chip flex-1 justify-center ${tab === "stake" ? "ring-1 ring-primary" : "opacity-70"}`}>TON Yield Staking</button>
       </div>
       {tab === "stake" ? <StakingTab /> : <div className="space-y-3">
+        <YieldIntelligenceMatrix onSelectStake={() => setTab("stake")} />
+        <ReactorCoreCard />
         <TacticalSection label="How the Bunker works">
           <ul className="space-y-1.5 text-[11px] leading-snug text-muted-foreground">
             <li><b className="text-foreground">Non-custodial:</b> you add liquidity to a real STON.fi pool and sign in your own wallet. The LP tokens stay in your wallet.</li>
