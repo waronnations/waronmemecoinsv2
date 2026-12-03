@@ -29,8 +29,8 @@ const BAND_LABEL: Record<RadiationBand, string> = {
 };
 const BAND_TEXT: Record<RadiationBand, string> = {
   calm: "neon-text-green",
-  elevated: "neon-text-amber",
-  severe: "neon-text-amber",
+  elevated: "neon-text-hazard",
+  severe: "neon-text-hazard",
   critical: "text-destructive",
 };
 

@@ -140,7 +140,7 @@ export function TacticalModal({
                 type="button"
                 aria-label="Close"
                 onClick={onClose}
-                className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full border border-border bg-background/60 text-muted-foreground"
+                className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-lg border border-neon-cyan/30 bg-background/80 text-muted-foreground transition hover:border-neon-cyan hover:text-neon-cyan hover:shadow-[0_0_16px_-6px_var(--neon-cyan)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -152,7 +152,7 @@ export function TacticalModal({
                 <BadgeIcon className="h-3 w-3" /> {badge}
               </span>
               {icon && <div className="mx-auto mt-3 grid h-16 w-16 place-items-center rounded-full border border-current tac-text">{icon}</div>}
-              <h2 id={titleId} className="tac-text mt-2 pr-10 text-xl font-black uppercase leading-tight tracking-tight">
+              <h2 id={titleId} className={cn("tac-text mt-2 text-xl font-black uppercase leading-tight tracking-tight", !icon && "pr-10")}>
                 {title}
               </h2>
               {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
@@ -180,8 +180,9 @@ export function TacticalSection({ label, className, children }: { label?: ReactN
 const CTA_VARIANTS = {
   deploy: "cta-deploy",
   amber: "cta-amber",
+  gold: "cta-gold",
   danger: "cta-danger",
-  ghost: "border border-border bg-transparent text-foreground",
+  ghost: "border border-neon-cyan/25 bg-background/60 text-foreground hover:border-neon-cyan/60 hover:text-neon-cyan",
 } as const;
 
 /** High-contrast full-width call to action with a tap buzz. */

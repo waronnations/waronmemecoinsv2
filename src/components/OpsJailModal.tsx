@@ -85,7 +85,7 @@ export function OpsJailModal() {
         </div>
         <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-secondary">
           <motion.div
-            className="cta-amber h-full origin-left rounded-full"
+            className="progress-fill-hazard h-full origin-left rounded-full"
             style={{ scaleX: progress }}
             transition={{ duration: 0.2, ease: "linear" }}
           />

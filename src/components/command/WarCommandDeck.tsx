@@ -91,7 +91,7 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
   const tabs: { id: View; label: string }[] = [{ id: "intel", label: "Intel" }, { id: "calls", label: "Calls" }, { id: "log", label: "War log" }, { id: "whales", label: "Whales" }, { id: "apex", label: "Apex" }];
   const jumps: { id: DeckJump; label: string; icon: typeof Swords; cls: string }[] = [
     { id: "board", label: "Raid", icon: Swords, cls: "cta-danger" },
-    { id: "bunker", label: "Bunker", icon: Shield, cls: "cta-amber" },
+    { id: "bunker", label: "Bunker", icon: Shield, cls: "cta-gold" },
     { id: "swap", label: "Swap", icon: ArrowLeftRight, cls: "cta-primary" },
   ];
 
@@ -102,7 +102,7 @@ export function WarCommandDeck({ onJump, fill = false }: { onJump?: (to: DeckJum
         <span className="hud-title text-[10px] leading-none">CMD</span>
         <Radiation className={cn("h-3.5 w-3.5 shrink-0", SEV[sev], sev !== "info" && "wc-rad")} />
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className={cn("h-full rounded-full transition-all duration-700", sev === "crit" ? "bg-destructive" : sev === "warn" ? "bg-neon-amber" : "bg-neon-cyan")} style={{ width: `${rad}%` }} />
+          <div className={cn("h-full rounded-full transition-all duration-700", sev === "crit" ? "bg-destructive" : sev === "warn" ? "bg-hazard-amber" : "bg-neon-cyan")} style={{ width: `${rad}%` }} />
         </div>
         <span className={cn("font-mono text-[10px] font-bold tabular-nums", SEV[sev])}>{rad}%</span>
         <span className="font-mono text-[10px] tabular-nums text-muted-foreground">{timer}</span>

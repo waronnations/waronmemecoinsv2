@@ -27,7 +27,7 @@ export type CommandModalId = DockModule | "profile";
 const META: Record<CommandModalId, { title: string; subtitle: string; icon: typeof Shield; tone: "cyan" | "amber" | "green" }> = {
   map: { title: "War Map & Syndicates", subtitle: "Sectors, Cabals, Pacts & Nukes", icon: MapIcon, tone: "green" },
   bunker: { title: "Bunker & Yield Matrix", subtitle: "Tonstakers, $LOCKET 3% Reflections & LP Shelter", icon: Shield, tone: "cyan" },
-  armory: { title: "Armory & Operations", subtitle: "Drones, Boosts, Telegram Stars & Strikes", icon: Swords, tone: "amber" },
+  armory: { title: "Armory & Operations", subtitle: "Drones, Boosts, Telegram Stars & Strikes", icon: Swords, tone: "cyan" },
   apocalypse: { title: "Apocalypse Season", subtitle: "Doomsday Countdown, Cull & Standings", icon: Trophy, tone: "cyan" },
   rewards: { title: "Vault, Swap & Rewards", subtitle: "Claims, Quick Swap, Missions & Daily", icon: Gift, tone: "amber" },
   profile: { title: "Commander Profile", subtitle: "Inventory, Forge & Settings", icon: User, tone: "cyan" },
@@ -185,7 +185,7 @@ export function CommandModuleModal({
             <button
               type="button"
               onClick={() => { onClose(); onOpenDaily(); }}
-              className="cta-amber flex min-h-11 w-full items-center justify-center gap-2 text-xs font-black uppercase"
+              className="cta-gold flex min-h-11 w-full items-center justify-center gap-2 text-xs font-black uppercase"
             >
               <Gift className="h-4 w-4" /> Claim Daily Streak (Day {game.state.dailyStreak + 1})
             </button>

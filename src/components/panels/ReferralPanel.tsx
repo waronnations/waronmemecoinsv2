@@ -298,7 +298,7 @@ export function ReferralPanel({
           <button
             type="button"
             onClick={shareTelegram}
-            className="min-h-11 rounded-xl cta-deploy hit-cta py-2.5 text-[0.7rem] font-black uppercase tracking-wider text-primary-foreground"
+            className="min-h-11 cta-deploy hit-cta py-2.5 text-[0.7rem] font-black uppercase tracking-wider"
           >
             Share Telegram
           </button>

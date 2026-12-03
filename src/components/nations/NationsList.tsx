@@ -294,7 +294,7 @@ export function NationsList({
                 <button
                   onClick={() => void handleRedeemTraitor(true)}
                   disabled={redeeming}
-                  className="hit-cta cta-amber px-2.5 py-1 text-[0.65rem] font-bold text-primary-foreground hover:bg-transparent disabled:opacity-50"
+                  className="hit-cta cta-gold px-2.5 py-1 text-[0.65rem] font-bold disabled:opacity-50"
                 >
                   {redeeming ? "..." : "Pay to Redeem"}
                 </button>

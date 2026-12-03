@@ -21,7 +21,7 @@ export function BunkerButton({ className }: { className?: string }) {
         type="button"
         title="Open the Bunker"
         onClick={() => setOpen(true)}
-        className={`flex min-h-9 items-center gap-1 rounded-xl border border-neon-cyan/60 bg-neon-cyan/10 px-2 py-1 text-[0.55rem] font-black uppercase tracking-wider text-neon-cyan ${className ?? ""}`}
+        className={`flex min-h-9 items-center gap-1 rounded-lg border border-neon-cyan/65 bg-background/80 px-2 py-1 text-[0.55rem] font-black uppercase tracking-wider text-neon-cyan shadow-[0_0_16px_-6px_var(--neon-cyan)] ${className ?? ""}`}
       >
         <Shield className="h-3 w-3" /> Bunker
       </ActionButton>

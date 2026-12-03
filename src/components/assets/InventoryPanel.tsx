@@ -136,7 +136,7 @@ export function InventoryPanel({ authenticated }: { authenticated: boolean }) {
                 key={f}
                 disabled={busy}
                 onClick={() => onClaim(f)}
-                className="min-h-11 rounded-lg cta-deploy hit-cta px-4 py-2 text-xs font-bold uppercase text-background disabled:opacity-50"
+                className="min-h-11 cta-deploy hit-cta px-4 py-2 text-xs font-bold uppercase disabled:opacity-50"
               >
                 {f === "wardog" ? "WarDog" : "WarCat"}
               </ActionButton>

@@ -148,7 +148,7 @@ export function PacksPanel({ authenticated }: { authenticated: boolean }) {
         <button
           disabled={!authenticated || bag.length !== size || busy}
           onClick={buy}
-          className="min-h-11 rounded-xl cta-amber hit-cta py-2.5 text-xs font-black uppercase text-background disabled:opacity-40"
+          className="min-h-11 cta-gold hit-cta py-2.5 text-xs font-black uppercase disabled:opacity-40"
         >
           {busy ? "Buying…" : `Buy for ${PACK_PRICE_GRAM[size]} GRAM`}
         </button>

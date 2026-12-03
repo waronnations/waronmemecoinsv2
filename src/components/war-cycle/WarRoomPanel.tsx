@@ -187,7 +187,7 @@ export function WarRoomPanel({ authenticated }: { authenticated: boolean }) {
             Hold until Apocalypse
             <input type="checkbox" checked={draft.holdUntilApocalypse} onChange={(e) => setDraft({ ...draft, holdUntilApocalypse: e.target.checked, horizon: e.target.checked ? "bullrun" : draft.horizon })} className="h-11 w-11 accent-neon-cyan" />
           </label>
-          <button disabled={!stratsLive} onClick={() => saveDraft(draft)} className="hit-cta cta-deploy w-full py-2 font-bold uppercase text-primary-foreground disabled:opacity-40">Save strategy</button>
+          <button disabled={!stratsLive} onClick={() => saveDraft(draft)} className="hit-cta cta-deploy w-full py-2 font-bold uppercase disabled:opacity-40">Save strategy</button>
         </div>
         {!stratsLive && <p className="mt-2 text-[11px] text-muted-foreground">Saving strategies turns on once you're signed in and the database is connected.</p>}
         <ul className="mt-2 space-y-1.5">

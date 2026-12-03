@@ -452,7 +452,7 @@ export function OpsTab({ state }: { state: GameState }) {
                       type="button"
                       disabled={!!busy}
                       onClick={() => void handleBuy(id, "wardog")}
-                      className="min-h-11 hit-cta cta-amber rounded-lg bg-destructive/10 px-2.5 py-1.5 text-[0.6rem] font-black uppercase text-primary-foreground disabled:opacity-40"
+                      className="min-h-11 hit-cta cta-gold px-2.5 py-1.5 text-[0.6rem] font-black uppercase disabled:opacity-40"
                     >
                       {fmtToken(wdPrice)} WD
                       <span className="block text-[0.5rem] neon-text-green">-{Math.round(WARDOG_DISCOUNT * 100)}%</span>
@@ -461,7 +461,7 @@ export function OpsTab({ state }: { state: GameState }) {
                       type="button"
                       disabled={!!busy}
                       onClick={() => void handleBuy(id, "warcat")}
-                      className="min-h-11 hit-cta cta-amber rounded-lg bg-neon-cyan/10 px-2.5 py-1.5 text-[0.6rem] font-black uppercase text-primary-foreground disabled:opacity-40"
+                      className="min-h-11 hit-cta cta-deploy px-2.5 py-1.5 text-[0.6rem] font-black uppercase disabled:opacity-40"
                     >
                       {fmtToken(price)} WC
                     </button>
@@ -571,7 +571,7 @@ export function OpsTab({ state }: { state: GameState }) {
           type="button"
           disabled={!!busy}
           onClick={() => void handleStrike()}
-          className="min-h-11 hit-cta cta-danger flex w-full items-center justify-center gap-2 py-3 text-sm font-black uppercase tracking-wider text-primary-foreground disabled:opacity-40"
+          className="min-h-11 hit-cta cta-danger flex w-full items-center justify-center gap-2 py-3 text-sm font-black uppercase tracking-wider disabled:opacity-40"
         >
           {busy === "strike" ? (
             <Loader2 className="h-4 w-4 animate-spin" />

@@ -197,7 +197,7 @@ export function ForgePanel({ authenticated }: { authenticated: boolean }) {
         <ActionButton
           disabled={!live || !status?.storage || actionBusy || needsKey || prompt.trim().length < 3}
           onClick={onGenerate}
-          className="min-h-11 mt-3 w-full rounded-lg cta-deploy hit-cta py-2.5 text-sm font-mono font-black uppercase tracking-wider text-background disabled:opacity-40"
+          className="min-h-11 mt-3 w-full cta-deploy hit-cta py-2.5 text-sm font-mono font-black uppercase tracking-wider disabled:opacity-40"
         >
           {busy ? "Forging…" : "Generate"}
         </ActionButton>
@@ -234,7 +234,7 @@ export function ForgePanel({ authenticated }: { authenticated: boolean }) {
             {PLAYER_KEY_PROVIDERS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
           <input aria-label="Provider API key" autoComplete="off" type="password" value={keyValue} onChange={(e) => setKeyValue(e.target.value)} placeholder="Paste API key" className="min-w-0 flex-1 hud-input min-h-11 p-2 text-xs text-foreground" />
-          <ActionButton disabled={!live || actionBusy || keyValue.trim().length < 10} onClick={onSaveKey} className="min-h-11 rounded-lg cta-deploy hit-cta px-3 text-xs font-bold text-background disabled:opacity-40">Save</ActionButton>
+          <ActionButton disabled={!live || actionBusy || keyValue.trim().length < 10} onClick={onSaveKey} className="min-h-11 cta-deploy hit-cta px-3 text-xs font-bold disabled:opacity-40">Save</ActionButton>
         </div>
       </section>
 

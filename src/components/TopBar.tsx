@@ -28,7 +28,7 @@ export function TopBar({ state, session, onArmory, onProfile, onReplayIntro }: {
       <div className="mx-auto max-w-md">
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
-            <ActionButton aria-label="Open Commander Dossier" title={user?.username ? `@${user.username} · Commander Dossier` : "Commander Dossier"} onClick={() => setProfileOpen(true)} className="grid h-11 w-11 place-items-center overflow-hidden rounded-lg border border-primary bg-primary/10 text-primary">
+            <ActionButton aria-label="Open Commander Dossier" title={user?.username ? `@${user.username} · Commander Dossier` : "Commander Dossier"} onClick={() => setProfileOpen(true)} className="grid h-11 w-11 place-items-center overflow-hidden rounded-lg border border-neon-cyan/60 bg-background/80 text-neon-cyan shadow-[0_0_16px_-6px_var(--neon-cyan)]">
               {user?.photoUrl && failedPhoto !== user.photoUrl ? <img src={user.photoUrl} alt="" className="h-full w-full object-cover" onError={() => setFailedPhoto(user.photoUrl)} /> : <Swords className="h-6 w-6" />}
             </ActionButton>
           </div>
@@ -74,14 +74,14 @@ export function TopBar({ state, session, onArmory, onProfile, onReplayIntro }: {
           </div>
 
           <div className="flex flex-col items-end gap-1.5">
-            <div className="flex items-center gap-1.5 rounded-2xl border border-neon-amber/40 bg-neon-amber/10 px-2.5 py-1.5">
-              <Medal className="h-3.5 w-3.5 text-neon-amber" />
-              <span className="text-[8px] font-bold uppercase text-neon-amber">Glory</span>
+            <div className="glory-pill flex items-center gap-1.5 rounded-xl px-2.5 py-1.5">
+              <Medal className="h-3.5 w-3.5 text-gold" />
+              <span className="text-[8px] font-black uppercase tracking-wider text-gold">Glory</span>
               <motion.span
                 key={state.glory}
                 initial={{ opacity: 0.5, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="neon-text-amber font-mono text-sm font-black tabular-nums"
+                className="neon-text-gold font-mono text-sm font-black tabular-nums"
               >
                 {formatNum(state.glory)}
               </motion.span>

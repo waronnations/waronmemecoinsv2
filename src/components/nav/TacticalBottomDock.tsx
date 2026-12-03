@@ -15,9 +15,9 @@ const DOCK_ITEMS: {
 }[] = [
   { id: "map", label: "War Map", icon: MapIcon, tone: "text-neon-green" },
   { id: "bunker", label: "Bunker", icon: Shield, tone: "text-neon-cyan" },
-  { id: "armory", label: "Armory", icon: Swords, tone: "text-neon-amber" },
+  { id: "armory", label: "Armory", icon: Swords, tone: "text-neon-cyan" },
   { id: "apocalypse", label: "Season", icon: Trophy, tone: "text-neon-cyan" },
-  { id: "rewards", label: "Rewards", icon: Gift, tone: "text-neon-amber" },
+  { id: "rewards", label: "Rewards", icon: Gift, tone: "text-gold" },
 ];
 
 export function TacticalBottomDock({
@@ -50,7 +50,7 @@ export function TacticalBottomDock({
                 onOpen(item.id);
               }}
               className={cn(
-                "nav-item relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border-0 bg-transparent px-1 py-1 text-[9px] font-black uppercase tracking-wider transition",
+                "nav-item relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border-0 bg-transparent px-1 py-1 text-[9px] font-black uppercase tracking-wider transition hover:bg-transparent hover:text-foreground",
                 isOpen ? "hud-nav-active" : "text-muted-foreground",
               )}
             >
@@ -64,6 +64,7 @@ export function TacticalBottomDock({
                 )}
               </span>
               <span className="truncate">{item.label}</span>
+              {isOpen && <span aria-hidden className="absolute bottom-0.5 h-0.5 w-6 rounded-full bg-neon-cyan shadow-[0_0_8px_var(--neon-cyan)]" />}
               {item.id === "rewards" && rewardsBadge > 0 && (
                 <span className="absolute right-1 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-black text-destructive-foreground">
                   {rewardsBadge}
