@@ -1,13 +1,15 @@
 // War Vault: per-player multi-asset balances, weekly cycle pools, signed claim
 // vouchers and TonMap / GRAM holder perks. Server-only.
 import { displayTicker } from "@/lib/tokens";
+import { WARDOG_CA } from "@/lib/tokens";
 import { Address } from "@ton/core";
 import { keyPairFromSeed, sign } from "@ton/crypto";
 import { sql } from "@/lib/db/client.server";
 import { nextWeeklyBattle } from "@/lib/war-cycle/cycle";
 import {
   TON_ASSET,
-  WARDOG_ASSET,
+  LOCKET_ASSET,
+  USDT_ASSET,
   VOUCHER_TTL_SEC,
   PACK_FEE_TO_POOL,
   canClaim,
@@ -94,8 +96,14 @@ export function ensureVaultTables(): Promise<void> {
         ON CONFLICT (asset_key) DO NOTHING`;
       await sql`
         INSERT INTO vault_assets (asset_key, symbol, kind, decimals, min_claim)
-        VALUES (${WARDOG_ASSET.key}, ${WARDOG_ASSET.symbol}, 'jetton', ${WARDOG_ASSET.decimals}, ${WARDOG_ASSET.minClaim})
+        VALUES (${LOCKET_ASSET.key}, ${LOCKET_ASSET.symbol}, 'jetton', ${LOCKET_ASSET.decimals}, ${LOCKET_ASSET.minClaim})
         ON CONFLICT (asset_key) DO NOTHING`;
+      await sql`
+        INSERT INTO vault_assets (asset_key, symbol, kind, decimals, min_claim)
+        VALUES (${USDT_ASSET.key}, ${USDT_ASSET.symbol}, 'jetton', ${USDT_ASSET.decimals}, ${USDT_ASSET.minClaim})
+        ON CONFLICT (asset_key) DO NOTHING`;
+      // Retire legacy WARDOG from active Locket Citadel pool listings (historical balances still appear in personal ledger).
+      await sql`UPDATE vault_assets SET enabled = FALSE WHERE asset_key = ${WARDOG_CA}`;
       const gram = process.env["GRAM_JETTON_MASTER"];
       if (gram) {
         await sql`
@@ -113,7 +121,7 @@ export function ensureVaultTables(): Promise<void> {
 
 // ── Config ──────────────────────────────────────────────────────────────
 export function vaultAddress(): string | null {
-  return process.env["WAR_VAULT_ADDRESS"] ?? null;
+  return process.env["LOCKET_CITADEL_ADDRESS"] ?? process.env["WAR_VAULT_ADDRESS"] ?? null;
 }
 
 export function vaultLive(): boolean {

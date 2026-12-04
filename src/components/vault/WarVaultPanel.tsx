@@ -11,6 +11,7 @@ import { canClaim, LANDLORD_MULTIPLIER, LEADERBOARD_PAID_RANKS, POOL_SPLIT } fro
 import { haptic, hapticNotify } from "@/lib/telegram";
 import { WarChestTicker, fmtAmount } from "./WarChestTicker";
 import { ClaimBalanceTiles } from "@/components/claim/ClaimBalanceTiles";
+import { SeasonWarSpoilsCard } from "@/components/citadel/SeasonWarSpoilsCard";
 
 type VaultData = Awaited<ReturnType<typeof getVaultFn>>;
 type LiveVault = Extract<VaultData, { available: true }>;
@@ -77,7 +78,7 @@ export function WarVaultPanel({ authenticated }: { authenticated: boolean }) {
       setOrder({ key: assetKey, symbol, amount: v.displayAmount, phase: "sent" });
     } catch {
       setOrder(null);
-      toast.message("Claim not sent. Your voucher stays valid for 24 hours, then the balance returns.");
+      toast.message("Claim not sent. Your voucher stays valid for 24 hours, then the balance unlocks.");
     } finally {
       setBusy(null);
       void load();
@@ -102,9 +103,10 @@ export function WarVaultPanel({ authenticated }: { authenticated: boolean }) {
   return (
     <div className="space-y-4 pb-8">
       <WarChestTicker />
+      <SeasonWarSpoilsCard compact />
 
       {!authenticated && (
-        <p className="holo-panel p-4 text-sm text-muted-foreground">Open the game in Telegram to see your War Vault.</p>
+        <p className="holo-panel p-4 text-sm text-muted-foreground">Open the game in Telegram to see your Locket Citadel war spoils.</p>
       )}
 
       {authenticated && loading && <div className="h-40 animate-pulse rounded-2xl bg-muted" />}
@@ -118,7 +120,7 @@ export function WarVaultPanel({ authenticated }: { authenticated: boolean }) {
           <section aria-label="Your rewards" className="holo-panel p-4">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-foreground">
-                <Wallet className="h-4 w-4 text-neon-cyan" /> Your War Vault
+                <Wallet className="h-4 w-4 text-neon-cyan" /> Locket Citadel Vault
               </h3>
               {data.perks?.landlord && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-neon-amber px-2 py-0.5 text-[10px] font-black uppercase neon-text-amber">
@@ -152,7 +154,7 @@ export function WarVaultPanel({ authenticated }: { authenticated: boolean }) {
               <p id="sweep-status" className="text-[11px] text-muted-foreground">Sweep unavailable — atomic claim-to-swap settlement is not connected.</p>
             </div>
             {!data.live && (
-              <p className="mt-2 text-[11px] text-muted-foreground">Rewards are tracked now. Wallet claims open as soon as the War Vault contract goes live.</p>
+              <p className="mt-2 text-[11px] text-muted-foreground">War spoils are tracked now. Wallet claims open as soon as the Locket Citadel contract goes live.</p>
             )}
           </section>
 
@@ -186,13 +188,13 @@ export function WarVaultPanel({ authenticated }: { authenticated: boolean }) {
 
           <section aria-label="Reward rules" className="holo-panel p-4">
             <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-foreground">
-              <ShieldCheck className="h-4 w-4 text-neon-cyan" /> How the pool is paid
+              <ShieldCheck className="h-4 w-4 text-neon-cyan" /> How war spoils are earned
             </h3>
             <ul className="mt-2 space-y-1 text-[12px] text-foreground">
               <li><b className="neon-text-cyan">{POOL_SPLIT.leaderboard * 100}%</b> top {LEADERBOARD_PAID_RANKS} commanders by glory — higher rank, bigger share</li>
               <li><b className="neon-text-green">{POOL_SPLIT.faction * 100}%</b> winning faction, split by glory</li>
-              <li><b className="neon-text-amber">{POOL_SPLIT.conviction * 100}%</b> conviction holders — full weight after 30 days</li>
-              <li className="text-muted-foreground">Landlords get ×{LANDLORD_MULTIPLIER}. Unclaimed buckets roll into the leaderboard share.</li>
+              <li><b className="neon-text-amber">{POOL_SPLIT.conviction * 100}%</b> active defenders with $LOCKET power multiplier</li>
+              <li className="text-muted-foreground">Skill-first season prizes enforced by timelocked multisig contract rules. Landlords get ×{LANDLORD_MULTIPLIER}.</li>
             </ul>
           </section>
 

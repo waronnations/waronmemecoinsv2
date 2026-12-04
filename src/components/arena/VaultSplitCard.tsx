@@ -9,15 +9,15 @@ export function VaultSplitCard() {
   const { data } = useWarRoom();
   const pot = data?.potUsdt ?? 0;
   const rows = [
-    { label: "Bunker survivors", share: SPLIT.bunker, note: "by √value × days locked" },
-    { label: "Top 3 factions", share: SPLIT.factions, note: "holders on Doomsday" },
-    { label: "Top 10 players", share: SPLIT.apex, note: "apex leaderboard" },
+    { label: "Active battle record", share: SPLIT.bunker, note: "wins, wards, raids, missions × $LOCKET" },
+    { label: "Top 3 syndicates", share: SPLIT.factions, note: "season combat leaders" },
+    { label: "Top 10 commanders", share: SPLIT.apex, note: "apex leaderboard" },
   ];
   return (
-    <section className="holo-panel p-2" aria-label="War Vault">
+    <section className="holo-panel p-2" aria-label="Season USD₮ War Spoils Vault">
       <div className="flex items-center gap-1.5">
         <Vault className="h-4 w-4 text-neon-green" />
-        <span className="hud-title text-[11px]">War Vault</span>
+        <span className="hud-title text-[11px]">Season USD₮ Vault</span>
         <span className="ml-auto font-mono text-sm font-black tabular-nums text-neon-green">{usdt(pot)}</span>
       </div>
       <ul className="mt-1.5 space-y-1">
@@ -29,7 +29,7 @@ export function VaultSplitCard() {
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-[10px] text-muted-foreground">Projection — paid out at Doomsday from promoted-slot fees.</p>
+      <p className="mt-1 text-[10px] text-muted-foreground">Season war spoils projection — splits only this season&apos;s USD₮ vault at Apocalypse via Locket Citadel rules.</p>
     </section>
   );
 }

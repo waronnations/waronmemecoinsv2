@@ -235,7 +235,7 @@ export function BunkerLpBoard() {
                 <Metric label="LP fees 24h" value={fmtUsdShort(m.lpFees24hUsd)} tone="neon-text-green" />
                 <Metric label="Protocol 24h" value={fmtUsdShort(m.protocolFees24hUsd)} />
                 <Metric label="Fee APR" value={fmtPct(m.feeApr)} tone="neon-text-green" />
-                <Metric label="7d APY" value={m.apy7d > 0 ? fmtPct(m.apy7d) : "—"} />
+                <Metric label="7d rate" value={m.apy7d > 0 ? fmtPct(m.apy7d) : "—"} />
                 <Metric label="In bunker" value={fmtUsdShort(m.bunkerUsd)} tone="neon-text-amber" />
                 <Metric label="Bunker %" value={fmtShare(m.bunkerShare)} />
                 <Metric label="Bunker/day" value={fmtUsdShort(m.bunkerFees24hUsd)} />

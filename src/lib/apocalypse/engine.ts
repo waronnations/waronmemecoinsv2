@@ -186,16 +186,16 @@ export const BUNKER_PERKS: BunkerPerk[] = [
   {
     id: "shielding",
     title: "Trade shielding",
-    text: `Faction trading volume (UTYA, WARDOG, WARCAT, GRAM) blocks up to ${SHIELD_MAX} radiation points on the Doomsday clock.`,
+    text: `Citadel trading volume ($LOCKET, GRAM, USD₮) blocks up to ${SHIELD_MAX} radiation points on the Season Apocalypse clock.`,
   },
   {
     id: "bunker-lp",
-    title: "Bunker LP",
-    text: `Liquidity pledged until Doomsday keeps earning swap fees, then unwinds over seven daily tranches into USD₮. Every unbroken pledge shares the final pool by √value × holding conviction; apex status is not winner-take-all.`,
+    title: "Season USD₮ War Spoils",
+    text: `Weekly battles and 50% of $LOCKET GRAM rewards feed the active Season USD₮ Vault. At each recurring Season Apocalypse, only that season's vault splits among active commanders by battle record (wins, wards defended, raids, missions) boosted by $LOCKET power multiplier.`,
   },
   {
     id: "landlord",
     title: "Landlord shelter",
-    text: `TonMap Landlords get ×${LANDLORD_MULTIPLIER} on weekly War Vault payouts.`,
+    text: `TonMap Landlords get ×${LANDLORD_MULTIPLIER} on weekly Locket Citadel war spoils.`,
   },
 ];

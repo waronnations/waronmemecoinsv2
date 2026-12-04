@@ -68,7 +68,7 @@ export function StakingTab({ citadel = 1 }: { citadel?: number }) {
                 <div className="text-[10px] text-muted-foreground">{p.tvl !== "0" ? `TVL ${gram(p.tvl)} GRAM · ` : ""}min {gram(p.minStake)} GRAM</div>
               </div>
               <span className={`hud-chip shrink-0 ${p.apy > 0 ? "text-neon-green" : "text-muted-foreground"}`}>
-                {p.apy > 0 ? `${p.apySource === "reference" ? "~" : ""}${p.apy.toFixed(1)}% APY` : "Live APY —"}
+                {p.apy > 0 ? `${p.apySource === "reference" ? "~" : ""}${p.apy.toFixed(1)}% rate` : "Live rate —"}
               </span>
             </button>
           ))}

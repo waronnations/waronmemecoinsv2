@@ -1,17 +1,16 @@
-// Locket Reactor Core: displays live $LOCKET reflection telemetry when available,
-// plus the 33/33/33 Citadel Bunker Tripartite Fee Split preview. Dashes mean unavailable.
+// Locket Citadel Core: displays live $LOCKET GRAM reward telemetry when available,
+// plus the unified 50/50 GRAM split ($LOCKET buyback / USD₮ Season War Spoils Vault).
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Atom, ChevronRight, Flame, Shield, Swords } from "lucide-react";
+import { Atom, ChevronRight, Coins, Flame, Lock } from "lucide-react";
 import { getYieldMatrixFn } from "@/lib/bunker.functions";
 import { useCachedQuery } from "@/lib/cache/use-cached";
 import { computeYieldComparison } from "@/lib/bunker/yield-matrix";
 import { fmtUsdShort } from "@/components/bunker/format";
 
-const TRIPARTITE_SPLIT = [
-  { label: "Locket Heart", pct: "33.3%", detail: "GRAM staking → $LOCKET buybacks", icon: Atom, tone: "text-neon-cyan" },
-  { label: "Doomsday Chest", pct: "33.3%", detail: "USD₮ locked for survivors", icon: Shield, tone: "text-neon-green" },
-  { label: "$WARDOG Barracks", pct: "33.3%", detail: "50% burn · 50% Garrison", icon: Swords, tone: "text-neon-amber" },
+const CITADEL_GRAM_SPLIT = [
+  { label: "$LOCKET Buyback", pct: "50%", detail: "Half of GRAM rewards buy back $LOCKET", icon: Atom, tone: "text-neon-cyan" },
+  { label: "USD₮ Season Vault", pct: "50%", detail: "Half rotates into USD₮ war spoils", icon: Coins, tone: "text-neon-green" },
 ] as const;
 
 export function ReactorCoreCard() {
@@ -24,15 +23,15 @@ export function ReactorCoreCard() {
   const stats: [string, string, string][] = [
     ["$LOCKET 24h vol", live ? fmtUsdShort(snap!.locket.volume24hUsd) : "—", "Live DEX"],
     ["3% GRAM pool", live && cmp ? `${cmp.locket.poolDailyReflectionsGram.toFixed(1)}` : "—", "24h to holders"],
-    ["Reflection APY", cmp?.locket.apyPct !== null && cmp?.locket.apyPct !== undefined ? `${cmp.locket.apyPct.toFixed(1)}%` : "—", "Annualized"],
+    ["GRAM reward rate", cmp?.locket.apyPct !== null && cmp?.locket.apyPct !== undefined ? `${cmp.locket.apyPct.toFixed(1)}%` : "—", "Annualized"],
   ];
 
   return (
-    <section aria-label="Locket Reactor Core" className="holo-panel space-y-3 p-3">
+    <section aria-label="Locket Citadel Core" className="holo-panel space-y-3 p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Atom className="h-5 w-5 shrink-0 text-neon-cyan" />
-          <h3 className="hud-title text-sm">Locket Reactor Core</h3>
+          <h3 className="hud-title text-sm">Locket Citadel Core</h3>
         </div>
         <span className="hud-chip text-[9px] text-neon-cyan">{live ? "LIVE FEED" : "PREVIEW"}</span>
       </div>
@@ -47,11 +46,11 @@ export function ReactorCoreCard() {
       </dl>
       <div className="space-y-1.5 border-t border-border pt-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="hud-label flex items-center gap-1 text-[9px]"><Flame className="h-3 w-3 text-neon-amber" /> Citadel Bunker 33 / 33 / 33 split</span>
-          <span className="text-[9px] text-muted-foreground">Architecture preview</span>
+          <span className="hud-label flex items-center gap-1 text-[9px]"><Flame className="h-3 w-3 text-neon-cyan" /> Locket Citadel 50 / 50 GRAM split</span>
+          <span className="inline-flex items-center gap-1 text-[9px] text-muted-foreground"><Lock className="h-2.5 w-2.5" /> Timelocked multisig</span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {TRIPARTITE_SPLIT.map((slot) => {
+        <div className="grid grid-cols-2 gap-2">
+          {CITADEL_GRAM_SPLIT.map((slot) => {
             const Icon = slot.icon;
             return (
               <div key={slot.label} className="hud-card p-2">
@@ -66,13 +65,13 @@ export function ReactorCoreCard() {
           })}
         </div>
         <p className="text-[9px] text-muted-foreground">
-          Satellite slots reserved for $PUTYA, $URANUS & verified launchpad LPs. On-chain splitter contract deployment pending.
+          Single contract: $LOCKET, GRAM & USD₮ only (WARDOG buy/burn retired). Weekly battles feed the Season USD₮ War Spoils Vault.
         </p>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] text-muted-foreground">{live ? "3% tx reflections live on-chain" : "Live reflection feed unavailable"}</span>
+        <span className="text-[10px] text-muted-foreground">{live ? "3% GRAM reward feed live" : "Live GRAM feed unavailable"}</span>
         <Link to="/reactor" className="hud-chip inline-flex min-h-10 items-center gap-1 text-xs font-bold text-neon-cyan">
-          Reactor <ChevronRight className="h-3 w-3" />
+          Citadel <ChevronRight className="h-3 w-3" />
         </Link>
       </div>
     </section>

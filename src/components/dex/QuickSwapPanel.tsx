@@ -606,7 +606,7 @@ export function QuickSwapPanel({ initialTo = "wardog", nested = false }: { initi
                 {venue.label} · {slippageBps / 100}%
               </dd>
               <dt className="text-muted-foreground">Gas attached</dt>
-              <dd className="text-right font-mono text-foreground">≈ {quote.gasGram.toFixed(2)} GRAM (unused returns)</dd>
+              <dd className="text-right font-mono text-foreground">≈ {quote.gasGram.toFixed(2)} GRAM (unused refunded)</dd>
             </dl>
           )}
           {intel && (

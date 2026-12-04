@@ -1,5 +1,12 @@
 # Roadmap — WAR ON MEMECOINS production build
 
+## Unified Locket Citadel & Recurring Season War Spoils
+- [x] Evolved WarVault into single `contracts/LocketCitadel.tact` handling only `$LOCKET`, `GRAM`, and `USD₮` with 50/50 GRAM split accounting, recurring Season `USD₮` Vault closure (`CloseSeason`), and 48h timelocked multisig governance; retired WARDOG/WARCAT ClaimTreasury buy/burn approach.
+- [x] Pure skill-first War Spoils engine (`src/lib/citadel/war-spoils.ts`) + unit tests: 50/50 GRAM split, battle-action scoring (wins, wards defended, raids, missions), capped `$LOCKET` power multiplier (0 battle actions = 0 `USD₮`), and recurring Season Apocalypse lifecycle.
+- [x] Real-time `SeasonWarSpoilsCard` wired into Season, Locket Citadel Vault, and `/reactor`; updated `ReactorCoreCard`, `ApocalypseTicker`, and `VaultSplitCard`; scrubbed banned wording (`APY`, `returns`, `passive income`, `investment`) from UI components and routes with a regression test.
+- [ ] Deploy `contracts/LocketCitadel.tact` to TON mainnet under a multisig owner, set `LOCKET_CITADEL_ADDRESS` + `WAR_VAULT_SIGNER_KEY`, and register the `$LOCKET` and `USD₮` jetton wallets.
+- [ ] Finalize season length (weeks per season) once campaign cadence is decided.
+
 ## Commander profile follow-up
 - [ ] Separate Glory from Telegram Stars; connect the header to the authenticated Telegram profile and a Commander Dossier.
 - [ ] Display live connected-wallet holdings separately from game balances; expose supply inventory and Armory shortcuts without inventing personal Stars or Telegram gifts.

@@ -1,4 +1,4 @@
-// Yield Intelligence Matrix: live comparison between Tonstakers liquid staking (~13% APY)
+// Citadel Reward Matrix: live comparison between Tonstakers liquid staking (~13% rate)
 // and $LOCKET direct GRAM holder reflections (3% of every tx redistributed to all holders).
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -45,13 +45,13 @@ export function YieldIntelligenceMatrix({ onSelectStake }: { onSelectStake?: () 
   );
 
   const winnerText = !comparison
-    ? "Loading yield telemetry…"
+    ? "Loading reward telemetry…"
     : comparison.winner === "locket"
-      ? `$LOCKET 3% GRAM reflections lead by +${(comparison.spreadPct ?? 0).toFixed(1)}% APY`
+      ? `$LOCKET 3% GRAM rewards lead by +${(comparison.spreadPct ?? 0).toFixed(1)}% rate`
       : comparison.winner === "tonstakers"
-        ? `Tonstakers staking leads by +${Math.abs(comparison.spreadPct ?? 0).toFixed(1)}% APY`
+        ? `Tonstakers staking leads by +${Math.abs(comparison.spreadPct ?? 0).toFixed(1)}% rate`
         : comparison.winner === "tie"
-          ? "Tonstakers and $LOCKET reflections are effectively tied"
+          ? "Tonstakers and $LOCKET GRAM rewards are effectively tied"
           : "Live $LOCKET volume unavailable — showing Tonstakers baseline";
 
   const winnerTone =
@@ -66,15 +66,15 @@ export function YieldIntelligenceMatrix({ onSelectStake }: { onSelectStake?: () 
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 id="yield-matrix-title" className="hud-title flex items-center gap-1.5 text-sm">
-            <TrendingUp className="h-4 w-4 shrink-0 text-neon-cyan" /> Yield Intelligence Matrix
+            <TrendingUp className="h-4 w-4 shrink-0 text-neon-cyan" /> Citadel Reward Matrix
           </h3>
           <p className="text-[10px] text-muted-foreground">
-            Tonstakers staking vs $LOCKET direct GRAM reflections ({Math.round(LOCKET_REFLECTION_TAX_RATE * 100)}% per tx to all holders)
+            Tonstakers staking vs $LOCKET direct GRAM rewards ({Math.round(LOCKET_REFLECTION_TAX_RATE * 100)}% per tx · split 50/50 $LOCKET buyback &amp; USD₮ Season Vault)
           </p>
         </div>
         <button
           type="button"
-          aria-label="Refresh yield telemetry"
+          aria-label="Refresh reward telemetry"
           onClick={() => { hapticSelect(); void refresh(); }}
           className="hud-chip flex min-h-9 min-w-9 items-center justify-center text-neon-cyan"
         >
@@ -120,7 +120,7 @@ export function YieldIntelligenceMatrix({ onSelectStake }: { onSelectStake?: () 
           ))}
         </div>
         {!validInput && (
-          <p className="text-[10px] text-destructive">Enter a positive GRAM amount to calculate yield projections.</p>
+          <p className="text-[10px] text-destructive">Enter a positive GRAM amount to calculate reward projections.</p>
         )}
       </div>
 
@@ -185,7 +185,7 @@ export function YieldIntelligenceMatrix({ onSelectStake }: { onSelectStake?: () 
           <span>
             {comparison.locket.breakevenVolume24hUsd !== null
               ? `Breakeven 24h vol to beat Tonstakers: ${fmtUsdShort(comparison.locket.breakevenVolume24hUsd)}`
-              : "Live $LOCKET market cap & 24h volume feed needed for reflection APY."}
+              : "Live $LOCKET market cap & 24h volume feed needed for GRAM reward rate."}
           </span>
           <a
             href={`https://tonviewer.com/${LOCKET_CONTRACT}`}

@@ -16,18 +16,36 @@ export interface ContractStub {
 export const CLAIM_TREASURY_MAINNET =
   "EQCbh4eA9NFMPhsGmedlxk47uIq4-TvG85YpRkWJom9Bai18";
 
+/** Unified Locket Citadel contract (replaces WarVault + WARDOG/WARCAT ClaimTreasury). */
+export const LOCKET_CITADEL: ContractStub = {
+  name: "Locket Citadel",
+  address:
+    process.env["LOCKET_CITADEL_ADDRESS"] ??
+    process.env["WAR_VAULT_ADDRESS"] ??
+    process.env["VITE_LOCKET_CITADEL_ADDRESS"] ??
+    "",
+  status:
+    process.env["LOCKET_CITADEL_ADDRESS"] || process.env["WAR_VAULT_ADDRESS"]
+      ? "mainnet"
+      : "not_deployed",
+  responsibility:
+    "Unified $LOCKET / GRAM / USD₮ vault with 50/50 GRAM split, recurring Season USD₮ War Spoils, and 48h timelocked multisig governance.",
+};
+
+/** Legacy ClaimTreasury — retired for new economy; retained only for historical WARDOG/WARCAT claims. */
 export const CLAIM_TREASURY: ContractStub = {
-  name: "Claim Treasury",
+  name: "Claim Treasury (Legacy)",
   address:
     process.env.CLAIM_TREASURY_ADDRESS ??
     process.env.VITE_CLAIM_TREASURY_ADDRESS ??
     CLAIM_TREASURY_MAINNET,
   status: "mainnet",
   responsibility:
-    "Custodies $WARDOG/$WARCAT reserves and authorizes user-paid claims.",
+    "Retired legacy contract retained only for historical $WARDOG/$WARCAT claims.",
 };
 
 export const ONCHAIN_CONTRACTS = {
+  locketCitadel: LOCKET_CITADEL,
   claimTreasury: CLAIM_TREASURY,
 } as const;
 

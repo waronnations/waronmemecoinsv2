@@ -1,6 +1,7 @@
 import { WARDOG_CA } from "@/lib/tokens";
-// War Vault reward rules. Pure and browser-safe: the server uses them to
-// distribute each weekly cycle pool, the UI uses them to explain payouts.
+import { LOCKET_MASTER, USDT_MASTER } from "@/lib/citadel/war-spoils";
+// Locket Citadel (formerly War Vault) war-spoils rules. Pure and browser-safe:
+// the server uses them to distribute weekly cycle & season pools, the UI uses them to explain season prizes.
 
 export type VaultAssetKind = "native" | "jetton";
 export type VaultAsset = {
@@ -14,7 +15,13 @@ export type VaultAsset = {
 };
 
 export const TON_ASSET: VaultAsset = { key: "ton", symbol: "GRAM", kind: "native", decimals: 9, minClaim: 0.05 };
-/** $WARDOG jetton (master address) — claimable from the War Vault like GRAM and USD₮. */
+/** $LOCKET jetton (master address) — core Citadel power-multiplier asset. */
+export const LOCKET_ASSET: VaultAsset = { key: LOCKET_MASTER, symbol: "LOCKET", kind: "jetton", decimals: 9, minClaim: 1 };
+/** USD₮ jetton (master address) — Season War Spoils prize-pool asset. */
+export const USDT_ASSET: VaultAsset = { key: USDT_MASTER, symbol: "USD₮", kind: "jetton", decimals: 6, minClaim: 1 };
+/** Canonical Locket Citadel assets: only $LOCKET, GRAM, and USD₮. */
+export const CITADEL_ASSETS: readonly VaultAsset[] = [TON_ASSET, LOCKET_ASSET, USDT_ASSET] as const;
+/** @legacy Retained for historical WARDOG balance lookups; retired from new Locket Citadel splits. */
 export const WARDOG_ASSET: VaultAsset = { key: WARDOG_CA, symbol: "WARDOG", kind: "jetton", decimals: 9, minClaim: 1 };
 
 /** Share of each cycle pool by bucket. Must sum to 1. */

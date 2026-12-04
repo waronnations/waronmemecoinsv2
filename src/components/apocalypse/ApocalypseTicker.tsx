@@ -146,7 +146,7 @@ export function ApocalypseTicker() {
         sound={rad?.band === "critical" ? "alert" : "transmission"}
         hapticOnOpen={rad?.band === "critical" ? "warning" : "medium"}
         title={rad?.band === "critical" ? "Last stand" : "Doomsday clock"}
-        subtitle="When the bullrun ends, every meme coin gets nuked. Only one apex coin survives the blast."
+        subtitle="Recurring Season Finale: weekly battles feed the Season USD₮ Vault. At Apocalypse, only this season's vault splits as war spoils — then a new season begins."
         footer={
           <TacticalCTA variant="danger" buzz="medium" onClick={() => setOpen(false)}>
             <Shield className="h-5 w-5" /> Back to the bunker
