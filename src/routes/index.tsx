@@ -267,6 +267,7 @@ function WaronMergePage() {
       <CommandModuleModal
         active={activeModal}
         onClose={() => setActiveModal(null)}
+        onFight={() => setActiveModal("armory")}
         game={game}
         session={session}
         authenticated={authenticated}

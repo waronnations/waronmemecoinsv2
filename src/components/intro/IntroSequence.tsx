@@ -5,6 +5,7 @@ import locketReactorAsset from "@/assets/locket-reactor.jpg.asset.json";
 import { ActionButton } from "@/components/ActionButton";
 import { playAirlockOpen, playHeartbeat } from "@/lib/sounds";
 import { haptic } from "@/lib/telegram";
+import { SeasonLiveHook } from "@/components/citadel/SeasonLiveHook";
 
 const TERMINAL_LINES = [
   "[ CLASSIFIED // LOCKET PROTOCOL v1.0 ]",
@@ -15,13 +16,12 @@ const TERMINAL_LINES = [
 export const INTRO_LINES = [...TERMINAL_LINES];
 
 const ORBIT_JETTONS = [
-  { symbol: "$LOCKET", tone: "text-neon-cyan border-neon-cyan/60", angle: 0 },
-  { symbol: "$WARDOG", tone: "text-neon-amber border-neon-amber/60", angle: 51 },
-  { symbol: "$AMMO", tone: "text-neon-green border-neon-green/60", angle: 103 },
-  { symbol: "$ARSENAL", tone: "text-neon-amber border-neon-amber/60", angle: 154 },
-  { symbol: "TON", tone: "text-neon-cyan border-neon-cyan/60", angle: 206 },
-  { symbol: "DOGE", tone: "text-neon-amber border-neon-amber/60", angle: 257 },
-  { symbol: "PEPE", tone: "text-neon-green border-neon-green/60", angle: 309 },
+  { symbol: "$LOCKET", tone: "reactor-orbit-core", angle: 0, core: true },
+  { symbol: "GRAM", tone: "reactor-orbit-core", angle: 120, core: true },
+  { symbol: "USD₮", tone: "reactor-orbit-vault", angle: 240, core: true },
+  { symbol: "DOGE", tone: "reactor-orbit-target", angle: 60, core: false },
+  { symbol: "PEPE", tone: "reactor-orbit-target", angle: 180, core: false },
+  { symbol: "NOT", tone: "reactor-orbit-target", angle: 300, core: false },
 ] as const;
 
 /** Living Locket Reactor Intro: pulsing heart, orbiting Jettons, CRT lore, reduced-motion safe. */
@@ -57,7 +57,7 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
     const tick = (now: number) => {
       const dt = Math.min(50, now - last);
       last = now;
-      setOrbitDeg((d) => (d + dt * 0.022) % 360);
+      setOrbitDeg((d) => (d + dt * 0.003) % 360);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -86,9 +86,10 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
   return (
     <section role="dialog" aria-modal="true" aria-label="Locket Protocol Intro" className="locket-stage fixed inset-0 z-[100] overflow-y-auto bg-background">
       <div className="intro-scan" aria-hidden />
-      <div className="relative mx-auto flex min-h-dvh max-w-lg flex-col justify-between gap-4 px-5 py-5">
-        <header className="relative z-20 flex items-center justify-between gap-2">
-          <span className="hud-chip inline-flex items-center gap-1.5 text-neon-cyan">
+      <div className="reactor-radar" aria-hidden />
+      <div className="reactor-intro-layout relative mx-auto flex min-h-dvh w-full max-w-7xl flex-col items-center gap-3 px-4 py-4 sm:px-8 sm:py-6">
+        <header className="relative z-20 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold text-neon-cyan">
             <Atom className="h-3.5 w-3.5" /> LOCKET PROTOCOL v1.0
           </span>
           <div className="flex items-center gap-1.5">
@@ -96,25 +97,25 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
               type="button"
               aria-label={pulseSound ? "Mute reactor heartbeat" : "Enable reactor heartbeat"}
               onClick={() => setPulseSound((v) => !v)}
-              className="min-h-9 border-border bg-background/70 px-2.5 text-[10px] font-black uppercase text-neon-cyan"
+              className="min-h-10 border-border bg-background/70 px-2.5 text-xs font-black uppercase text-neon-cyan"
             >
               {pulseSound ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />}
               Pulse
             </ActionButton>
-            <ActionButton onClick={onDone} className="min-h-9 border-transparent bg-background/70 px-2.5 text-[10px] font-black uppercase text-muted-foreground">
+            <ActionButton onClick={onDone} className="min-h-10 border-transparent bg-background/70 px-2.5 text-xs font-black uppercase text-muted-foreground">
               Skip
             </ActionButton>
           </div>
         </header>
 
         {/* Centerpiece: Living Locket Reactor + Orbiting Jettons */}
-        <div className="relative mx-auto my-auto flex aspect-square w-full max-w-[20rem] items-center justify-center">
-          <div className="relative h-[16.5rem] w-[16.5rem] overflow-hidden rounded-full border border-neon-cyan/40 shadow-2xl">
+        <div className="reactor-art-stage relative mx-auto flex shrink-0 items-center justify-center">
+          <div className="reactor-art relative">
             <motion.img
               src={locketReactorAsset.url}
               alt="The Locket Reactor Heart"
-              className="h-full w-full object-cover"
-              animate={reduced ? undefined : { scale: [1, 1.045, 1.015, 1.07, 1] }}
+              className="block h-auto w-full object-contain"
+              animate={reduced ? undefined : { filter: ["brightness(1)", "brightness(1.12)", "brightness(1)"] }}
               transition={reduced ? undefined : { duration: 1.85, repeat: Infinity, ease: "easeInOut" }}
             />
             <div className="locket-heart-bloom" aria-hidden />
@@ -126,22 +127,20 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             {ORBIT_JETTONS.map((token) => {
               const rad = ((token.angle + orbitDeg) * Math.PI) / 180;
-              const x = Math.cos(rad) * 142;
-              const y = Math.sin(rad) * 56;
-              const depth = (Math.sin(rad) + 1) / 2; // 0 (back) -> 1 (front)
-              const scale = 0.72 + depth * 0.36;
-              const opacity = 0.42 + depth * 0.58;
+              // Superellipse keeps the entire orbit outside the rectangular artwork.
+              const x = Math.sign(Math.cos(rad)) * Math.pow(Math.abs(Math.cos(rad)), 0.25) * 40;
+              const y = Math.sign(Math.sin(rad)) * Math.pow(Math.abs(Math.sin(rad)), 0.25) * 48;
               return (
                 <span
                   key={token.symbol}
                   style={{
-                    transform: `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(2)})`,
-                    opacity: Number(opacity.toFixed(2)),
-                    zIndex: depth > 0.5 ? 15 : 5,
+                    left: `${50 + x}%`,
+                    top: `${50 + y}%`,
+                    transform: "translate(-50%, -50%)",
                   }}
-                  className={`absolute left-1/2 top-1/2 rounded-full border bg-background/85 px-2 py-0.5 font-mono text-[9px] font-black tracking-wider backdrop-blur-sm ${token.tone}`}
+                  className={`reactor-orbit-chip absolute border px-2.5 py-1.5 font-mono text-xs font-black ${token.tone}`}
                 >
-                  {token.symbol}
+                  {token.symbol}{!token.core && <span className="block text-center text-[10px] font-medium">TARGET</span>}
                 </span>
               );
             })}
@@ -149,20 +148,19 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
         </div>
 
         {/* Cinematic Terminal Copy & Primary CTA */}
-        <div className="recruit-copy relative z-20 space-y-4 pb-3 text-center">
-          <div className="space-y-1.5" aria-live="polite">
-            <p className="font-mono text-[10px] font-bold tracking-widest text-neon-cyan">{TERMINAL_LINES[0]}</p>
-            <h1 className="intro-glow text-3xl font-black uppercase tracking-tight text-foreground sm:text-4xl">
+        <div className="recruit-copy relative z-20 w-full max-w-2xl space-y-3 pb-3 text-center">
+          <div className="space-y-2">
+            <h1 className="intro-glow text-2xl font-black uppercase text-foreground sm:text-4xl">
               WAR ON MEMECOINS
             </h1>
-            <p className="mx-auto min-h-[2.5rem] max-w-xs font-mono text-xs leading-relaxed text-foreground">
+            <p className="mx-auto min-h-10 max-w-lg font-mono text-sm leading-relaxed text-foreground">
               “{TERMINAL_LINES[1].slice(0, typedChars)}”
             </p>
-            <p className="font-mono text-[10px] font-black uppercase tracking-widest text-neon-amber">
+            <p className="font-mono text-xs font-black uppercase text-muted-foreground">
               {TERMINAL_LINES[2]}
             </p>
           </div>
-
+          <SeasonLiveHook />
           <ActionButton className="cta-deploy intro-cta min-h-12 w-full text-sm font-black uppercase tracking-wider" onClick={enterWarRoom}>
             Enter the War Room <ArrowRight className="h-4 w-4" />
           </ActionButton>

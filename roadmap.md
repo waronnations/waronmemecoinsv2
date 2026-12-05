@@ -1,9 +1,17 @@
 # Roadmap — WAR ON MEMECOINS production build
 
+## Reactor intro & season reward presentation
+- [x] Enlarge uncropped reactor artwork, exterior $LOCKET/GRAM/USD₮ orbit with dim rival targets, responsive radar backdrop, and first-screen prize/countdown hook; show pending season balance and distinguish the existing campaign clock until Citadel telemetry exists.
+- [x] Make season spoils the hero, increase label readability, and route recruits directly to the Battlefield.
+- [x] Remove Arena-pot-as-season-vault, invented 20-player field, and Glory/streak-as-battle-record assumptions; no sample field is used for earnings.
+- [x] Add evidence-gated share-increase bursts and full-screen confirmed Apocalypse payout reveal; triggers are unit-tested, but real win/payout checks require the missing verified feed below.
+- [x] Verification: 90 test files / 486 tests passed; final reward timing checks passed, clean preview build, and intro → Season → Battlefield checked on mobile/desktop without runtime errors or horizontal overflow; short-phone and wide-desktop reduced-motion layouts checked.
+- [ ] Connect verified Citadel season balances, full player weights, battle records, configured season deadline and paid settlement receipts — blocked by absent deployed Citadel telemetry/settlement feed; Arena pools and legacy claims must not substitute.
+
 ## Unified Locket Citadel & Recurring Season War Spoils
 - [x] Evolved WarVault into single `contracts/LocketCitadel.tact` handling only `$LOCKET`, `GRAM`, and `USD₮` with 50/50 GRAM split accounting, recurring Season `USD₮` Vault closure (`CloseSeason`), and 48h timelocked multisig governance; retired WARDOG/WARCAT ClaimTreasury buy/burn approach.
 - [x] Pure skill-first War Spoils engine (`src/lib/citadel/war-spoils.ts`) + unit tests: 50/50 GRAM split, battle-action scoring (wins, wards defended, raids, missions), capped `$LOCKET` power multiplier (0 battle actions = 0 `USD₮`), and recurring Season Apocalypse lifecycle.
-- [x] Real-time `SeasonWarSpoilsCard` wired into Season, Locket Citadel Vault, and `/reactor`; updated `ReactorCoreCard`, `ApocalypseTicker`, and `VaultSplitCard`; scrubbed banned wording (`APY`, `returns`, `passive income`, `investment`) from UI components and routes with a regression test.
+- [x] `SeasonWarSpoilsCard` wired into Season, Locket Citadel Vault, and `/reactor`; unverified balances/records now show pending rather than reusing Arena funds or inferred game activity. Updated `ReactorCoreCard`, `ApocalypseTicker`, and `VaultSplitCard`; scrubbed banned financial wording from UI components and routes with a regression test.
 - [ ] Deploy `contracts/LocketCitadel.tact` to TON mainnet under a multisig owner, set `LOCKET_CITADEL_ADDRESS` + `WAR_VAULT_SIGNER_KEY`, and register the `$LOCKET` and `USD₮` jetton wallets.
 - [ ] Finalize season length (weeks per season) once campaign cadence is decided.
 

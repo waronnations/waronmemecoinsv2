@@ -683,7 +683,8 @@ body {
 
 /* Living Locket Reactor Intro */
 .locket-stage {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background:
     radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--neon-cyan) 18%, transparent), transparent 58%),
     var(--background);
@@ -786,3 +787,26 @@ body {
 .putya-frame-confidante { border-radius: 9999px; box-shadow: 0 0 0 2px var(--neon-cyan), 0 0 14px var(--neon-cyan); }
 .putya-frame-empress { border-radius: 9999px; box-shadow: 0 0 0 3px var(--neon-amber), 0 0 22px var(--neon-amber); animation: putya-empress 2.4s ease-in-out infinite; }
 @keyframes putya-empress { 50% { box-shadow: 0 0 0 3px var(--neon-amber), 0 0 34px var(--neon-amber); } }
+
+
+/* Full-width reactor theatre: uncropped poster and exterior target orbit. */
+.reactor-intro-layout { justify-content: center; }
+.reactor-intro-layout > header { margin-bottom: 0; }
+.reactor-art-stage { width: min(100%, max(18rem, calc((100svh - 20rem) / 1.05))); max-width: 65rem; aspect-ratio: 1 / 1.05; }
+.reactor-art { width: 62%; }
+.reactor-art img { filter: brightness(1.05); }
+.reactor-orbit-chip { border-radius: 6px; background: var(--background); white-space: nowrap; }
+.reactor-orbit-core { color: var(--neon-cyan); border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+.reactor-orbit-vault { color: var(--gold-bright); border-color: var(--gold); box-shadow: var(--glow-gold); }
+.reactor-orbit-target { color: var(--muted-foreground); border-color: var(--border); font-size: 11px; }
+.reactor-radar { position: fixed; inset: 0; pointer-events: none; opacity: .32; background: linear-gradient(color-mix(in srgb, var(--neon-cyan) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--neon-cyan) 12%, transparent) 1px, transparent 1px); background-size: 64px 64px; }
+.reactor-radar::after { content: ""; position: absolute; inset: -75%; background: conic-gradient(from 0deg, transparent 0deg 310deg, color-mix(in srgb, var(--neon-cyan) 18%, transparent) 355deg, transparent 360deg); animation: reactor-radar-sweep 40s linear infinite; }
+@keyframes reactor-radar-sweep { to { transform: rotate(360deg); } }
+.spoils-hero-number { font-family: var(--font-mono, monospace); font-size: 3rem; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.spoils-hero { background: linear-gradient(110deg, color-mix(in srgb, var(--gold) 6%, transparent), transparent 70%); }
+.apocalypse-reveal { max-width: none; min-height: calc(100dvh - 2rem); display: flex; flex-direction: column; justify-content: space-between; background: var(--background); }
+.apocalypse-reveal > .relative { flex: 1; }
+.apocalypse-reveal::before { content: ""; pointer-events: none; position: absolute; inset: 0; background: repeating-radial-gradient(circle at center, transparent 0 80px, color-mix(in srgb, var(--gold) 12%, transparent) 81px 82px); }
+@media (min-width: 768px) { .reactor-intro-layout { gap: .5rem; } .reactor-art-stage { width: min(100%, max(18rem, calc((100svh - 23rem) / 1.05))); } .reactor-orbit-chip { font-size: 14px; padding: .65rem .85rem; } .spoils-hero-number { font-size: 3.5rem; } }
+@media (max-width: 380px) { .spoils-hero-number { font-size: 2.5rem; } .reactor-orbit-chip { padding: .35rem .4rem; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .reactor-radar::after, .intro-cta { animation: none; } }

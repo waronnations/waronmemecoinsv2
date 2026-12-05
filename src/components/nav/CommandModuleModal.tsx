@@ -36,6 +36,7 @@ const META: Record<CommandModalId, { title: string; subtitle: string; icon: type
 export function CommandModuleModal({
   active,
   onClose,
+  onFight,
   game,
   session,
   authenticated,
@@ -50,6 +51,7 @@ export function CommandModuleModal({
 }: {
   active: CommandModalId | null;
   onClose: () => void;
+  onFight: () => void;
   game: ReturnType<typeof useGame>;
   session: SessionState;
   authenticated: boolean;
@@ -175,6 +177,7 @@ export function CommandModuleModal({
             leaderboard={leaderboard}
             myUserId={session.user?.id ?? null}
             authenticated={authenticated}
+            onFight={() => { setArmorySub("battlefield"); onFight(); }}
           />
         </div>
       )}
