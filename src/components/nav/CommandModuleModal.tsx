@@ -159,6 +159,7 @@ export function CommandModuleModal({
           ) : (
             <BattlefieldTab
               state={game.state}
+              authenticated={authenticated}
               onRewardClaimed={async () => {
                 await forceSync();
                 await pullFromServer();
@@ -177,7 +178,7 @@ export function CommandModuleModal({
             leaderboard={leaderboard}
             myUserId={session.user?.id ?? null}
             authenticated={authenticated}
-            onFight={() => { setArmorySub("battlefield"); onFight(); }}
+            onFight={onFight}
           />
         </div>
       )}

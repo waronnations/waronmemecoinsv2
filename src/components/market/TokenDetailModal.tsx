@@ -7,6 +7,8 @@ import { TacticalModal } from "@/components/ui/TacticalModal";
 import { CachedTokenImage, VenueBadge } from "@/components/ui/CachedTokenImage";
 import { venueOf } from "@/lib/dex/venue-badge";
 import { QuickSwapPanel } from "@/components/dex/QuickSwapPanel";
+import { Button } from "@/components/ui/button";
+import { BackCoinPanel } from "@/components/merge-war/BackCoinPanel";
 import { MomentumBadge } from "./MomentumBadge";
 import { CallChip } from "@/components/calls/CallChip";
 import type { ActiveCall } from "@/hooks/use-active-calls";
@@ -23,11 +25,12 @@ const price = (p: number) => (p <= 0 ? "—" : p < 0.01 ? `$${p.toPrecision(2)}`
 // Proof validation is SDK-free; keep its presentation out of the initial bundle.
 const TokenProofChips = lazy(() => import("./TokenProofChips").then((m) => ({ default: m.TokenProofChips })));
 
-export function TokenDetailModal({ coin, owned, call, onClose }: { coin: TopCoin | null; owned: boolean; call?: ActiveCall | undefined; onClose: () => void }) {
+export function TokenDetailModal({ coin, owned, call, onClose, onCommand }: { coin: TopCoin | null; owned: boolean; call?: ActiveCall | undefined; onClose: () => void; onCommand?: (() => void) | undefined }) {
   return (
     <TacticalModal open={!!coin} onClose={onClose} title={coin ? `$${coin.symbol}` : ""} subtitle={coin?.name} badge="Token intel" tone={coin?.tier === "deathrow" ? "danger" : "cyan"}
       icon={coin ? <CachedTokenImage src={coin.image} master={coin.master} symbol={coin.symbol} venue="stonfi" className="mx-auto h-14 w-14 rounded-full" /> : null}>
       {coin && <Body coin={coin} owned={owned} call={call} />}
+      {onCommand && <Button className="cta-deploy mt-3 h-12 w-full" onClick={onCommand}><Swords /> Command this unit</Button>}
     </TacticalModal>
   );
 }
@@ -51,7 +54,7 @@ function Body({ coin, owned, call }: { coin: TopCoin; owned: boolean; call?: Act
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <span className="hud-chip inline-flex items-center gap-1 text-[10px] font-black uppercase"><TierIcon className="h-3 w-3" /> #{coin.rank} {coin.tier === "deathrow" ? "Death Row" : coin.tier}</span>
+        <span className="hud-chip inline-flex items-center gap-1 text-[10px] font-black uppercase"><TierIcon className="h-3 w-3" /> {coin.rank > 0 ? `#${coin.rank}` : "Rank pending"} {coin.tier === "deathrow" ? "Death Row" : coin.tier}</span>
         {intel ? <MomentumBadge status={intel.momentum.status} mult={intel.momentum.mult} /> : loading ? <span className="hud-chip text-[10px]">Scanning…</span> : null}
         {call && <CallChip call={call} />}
       </div>
@@ -59,8 +62,8 @@ function Body({ coin, owned, call }: { coin: TopCoin; owned: boolean; call?: Act
       <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
         <div className="hud-card p-2"><div className="hud-label">Price</div><b>{price(coin.priceUsd)}</b></div>
         <div className="hud-card p-2"><div className="hud-label">24h move</div><b className={ch == null ? "" : ch >= 0 ? "text-neon-green" : "text-destructive"}>{ch == null ? "—" : `${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%`}</b></div>
-        <div className="hud-card p-2"><div className="hud-label">24h volume</div><b>{usd(coin.volume24hUsd)}</b></div>
-        <div className="hud-card p-2"><div className="hud-label">Liquidity</div><b>{usd(coin.liquidityUsd)}</b></div>
+        <div className="hud-card p-2"><div className="hud-label">24h volume</div><b>{coin.volume24hUsd > 0 ? usd(coin.volume24hUsd) : "—"}</b></div>
+        <div className="hud-card p-2"><div className="hud-label">Liquidity</div><b>{coin.liquidityUsd > 0 ? usd(coin.liquidityUsd) : "—"}</b></div>
       </div>
 
       <Suspense fallback={null}><TokenProofChips audit={intel?.audit} /></Suspense>
@@ -89,17 +92,15 @@ function Body({ coin, owned, call }: { coin: TopCoin; owned: boolean; call?: Act
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        {swapKey && swapKey !== "ton" && (
-          <button type="button" onClick={() => { haptic("medium"); setTrade((t) => !t); }} className="cta-amber col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-black uppercase">
-            <Zap className="h-4 w-4" /> {trade ? "Hide trade" : `Trade $${coin.symbol}`}
-          </button>
-        )}
+        <Button type="button" onClick={() => { haptic("medium"); setTrade((t) => !t); }} className="cta-deploy col-span-2 min-h-12 whitespace-normal text-sm font-black">
+          <Zap className="h-4 w-4" /> {trade ? "Close trade" : "Back it for real"}
+        </Button>
         <button type="button" onClick={() => { haptic("light"); shareUrl(GAME_LINK, rallyText(coin.symbol, ch ?? null, intel?.momentum ?? { status: "steady", mult: 1, label: "Steady", blurb: "" })); }}
           className="cta-deploy col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-black uppercase">
           <Share2 className="h-4 w-4" /> Rally squad
         </button>
       </div>
-      {trade && swapKey && <QuickSwapPanel initialTo={swapKey} nested />}
+      {trade && (swapKey ? <QuickSwapPanel initialTo={swapKey} nested /> : <BackCoinPanel master={coin.master} symbol={coin.symbol} />)}
     </div>
   );
 }

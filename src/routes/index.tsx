@@ -14,6 +14,10 @@ import { useGameHandlers } from "@/hooks/use-game-handlers";
 import { TopBar } from "@/components/TopBar";
 import { GameModals } from "@/components/game/GameModals";
 import { IntroSequence } from "@/components/intro/IntroSequence";
+import { Button } from "@/components/ui/button";
+import { BattlefieldTab } from "@/components/battlefield/BattlefieldTab";
+import { TradingDesk } from "@/components/merge-war/TradingDesk";
+import { WarTreasuryPanel } from "@/components/merge-war/WarTreasuryPanel";
 import { MemeWarBoard } from "@/components/memewar/MemeWarBoard";
 import { WarCommandDeck, type DeckJump } from "@/components/command/WarCommandDeck";
 import { TacticalBottomDock } from "@/components/nav/TacticalBottomDock";
@@ -27,20 +31,20 @@ import { useTelegramBackButton } from "@/hooks/use-telegram-ui";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "War On Memecoins — Syndicate PvP Memecoin War on TON" },
+      { title: "War On Memecoins — Free Battlefield & TON Coin Wars" },
       {
         name: "description",
         content:
-          "Lead your Syndicate into battle with real TON memecoins. Live DeDust + STON.fi routes, War Tax in any coin, syndicates and seasonal rankings.",
+          "Enlist in a coin army, merge free on a 10×10 Battlefield, follow live TON intel, and enter the separate real-wallet Coin War.",
       },
       {
         property: "og:title",
-        content: "War On Memecoins — Syndicate PvP Memecoin War on TON",
+        content: "War On Memecoins — Free Battlefield & TON Coin Wars",
       },
       {
         property: "og:description",
         content:
-          "Lead your Syndicate into battle with real TON memecoins. Live DeDust + STON.fi routes, War Tax in any coin, syndicates and seasonal rankings.",
+          "Enlist in a coin army, merge free on a 10×10 Battlefield, follow live TON intel, and enter the separate real-wallet Coin War.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -52,6 +56,7 @@ export const Route = createFileRoute("/")({
 
 function WaronMergePage() {
   const game = useGame();
+  const [mainMode, setMainMode] = useState<"battlefield" | "coinwar" | "desk" | "treasury">("battlefield");
   const [activeModal, setActiveModal] = useState<CommandModalId | null>(null);
   const [earnSub, setEarnSub] = useState<EarnSub>("vault");
   const [showDaily, setShowDaily] = useState(false);
@@ -225,7 +230,7 @@ function WaronMergePage() {
   }
 
   return (
-    <div className="app-shell hud-shell mx-auto flex max-w-lg flex-col text-foreground">
+    <div className="app-shell hud-shell mx-auto flex max-w-4xl flex-col text-foreground">
       <Toaster position="top-center" theme="dark" richColors />
       <TopBar
         state={game.state}
@@ -251,9 +256,14 @@ function WaronMergePage() {
 
       {/* Always-Mounted Unified Single-Page Battlefield */}
       <main className="app-main flex-1 overflow-y-auto px-3 pt-2 pb-24">
-        <div className="mx-auto w-full max-w-lg space-y-2">
-          <WarCommandDeck onJump={handleDeckJump} />
-          <MemeWarBoard embedded />
+        <div className="mx-auto w-full space-y-5">
+          <div className="hud-segment grid grid-cols-4" role="tablist" aria-label="War modes">
+            {([ ["battlefield", "Battlefield"], ["coinwar", "Coin War"], ["desk", "War Room"], ["treasury", "Treasury"] ] as const).map(([id,label]) => <Button key={id} role="tab" aria-selected={mainMode === id} variant="ghost" className={`h-12 min-w-0 whitespace-normal px-1 text-xs ${mainMode === id ? "hud-segment-active" : "text-muted-foreground"}`} onClick={() => setMainMode(id)}>{label}</Button>)}
+          </div>
+          <div hidden={mainMode !== "battlefield"}><BattlefieldTab authenticated={authenticated} onRewardClaimed={async () => { await pullFromServer(); }} onHighStakes={() => setMainMode("coinwar")} /></div>
+          <div hidden={mainMode !== "coinwar"}><WarCommandDeck onJump={handleDeckJump} /><MemeWarBoard embedded /></div>
+          {mainMode === "desk" && <TradingDesk onJump={handleDeckJump} />}
+          {mainMode === "treasury" && <WarTreasuryPanel />}
         </div>
       </main>
 
@@ -267,7 +277,7 @@ function WaronMergePage() {
       <CommandModuleModal
         active={activeModal}
         onClose={() => setActiveModal(null)}
-        onFight={() => setActiveModal("armory")}
+        onFight={() => { setActiveModal(null); setMainMode("battlefield"); }}
         game={game}
         session={session}
         authenticated={authenticated}
@@ -286,7 +296,7 @@ function WaronMergePage() {
         authenticated={authenticated}
         hidden={showIntro || showBriefing || activeModal !== null}
         onOpenBriefing={() => setShowBriefing(true)}
-        onGoBattlefield={() => setActiveModal("armory")}
+        onGoBattlefield={() => { setActiveModal(null); setMainMode("battlefield"); }}
         onRestCollect={game.applyRestReward}
       />
 
@@ -297,7 +307,8 @@ function WaronMergePage() {
         onClaimDaily={claimDaily}
         onDeploy={() => {
           closeBriefing();
-          setActiveModal("armory");
+          setActiveModal(null);
+          setMainMode("battlefield");
         }}
         onClose={closeBriefing}
       />

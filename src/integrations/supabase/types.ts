@@ -14,7 +14,122 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      merge_war_chat: {
+        Row: {
+          army_master: string
+          created_at: string
+          id: string
+          message: string
+          user_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          army_master: string
+          created_at?: string
+          id?: string
+          message: string
+          user_id: number
+        }
+        Update: {
+          army_master?: string
+          created_at?: string
+          id?: string
+          message?: string
+          user_id?: number
+        }
+        Relationships: []
+      }
+      merge_war_events: {
+        Row: {
+          action: string
+          army_master: string
+          army_symbol: string
+          created_at: string
+          id: string
+          session_id: string
+          tier: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          army_master: string
+          army_symbol: string
+          created_at?: string
+          id?: string
+          session_id: string
+          tier?: number
+        }
+        Update: {
+          action?: string
+          army_master?: string
+          army_symbol?: string
+          created_at?: string
+          id?: string
+          session_id?: string
+          tier?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "merge_war_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "merge_war_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      merge_war_sessions: {
+        Row: {
+          army_master: string
+          army_symbol: string
+          board_state: NonNullable<Json>
+          catalog: NonNullable<Json>
+          contribution: number
+          created_at: string
+          deserter: boolean
+          free_packs: number
+          id: string
+          revision: number
+          updated_at: string
+          user_id: number
+          week_start: string
+          wins: number
+        }
+        ComputedFields: never
+        Insert: {
+          army_master: string
+          army_symbol: string
+          board_state: NonNullable<Json>
+          catalog: NonNullable<Json>
+          contribution?: number
+          created_at?: string
+          deserter?: boolean
+          free_packs?: number
+          id?: string
+          revision?: number
+          updated_at?: string
+          user_id: number
+          week_start: string
+          wins?: number
+        }
+        Update: {
+          army_master?: string
+          army_symbol?: string
+          board_state?: NonNullable<Json>
+          catalog?: NonNullable<Json>
+          contribution?: number
+          created_at?: string
+          deserter?: boolean
+          free_packs?: number
+          id?: string
+          revision?: number
+          updated_at?: string
+          user_id?: number
+          week_start?: string
+          wins?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

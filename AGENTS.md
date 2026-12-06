@@ -41,8 +41,8 @@ use the editor.
 - Wallet ownership is proven with ton_proof via `src/lib/onchain/ton-proof*.ts` (server-signed one-time payload + Ed25519 check); never trust a wallet address sent alone.
 - Game SQL runs on Neon when NEON_API_KEY/DATABASE_URL is set, otherwise on Lovable Cloud through the service-role-only `public.game_exec_sql` (tables in schema `game`, values inlined by `src/lib/db/sql-literal.ts`), so the raw-SQL game layer needs no rewrite; applied DDL is remembered in `_ddl_applied` so cold workers skip the bootstrap.
 - Bunker LP rules live in pure `src/lib/bunker/lp.ts`; Doomsday USD₮ projections and the seven-day lifecycle live in pure `src/lib/apocalypse/bunker-settlement.ts`. Deposits stay non-custodial, settlement snapshots expose no user/wallet identifiers, and estimates never execute swaps or redemptions.
-- Coin Board (MemeWarBoard) is the only primary board; the classic Cell/hybrid merge board is gated off by ENABLE_CLASSIC_MERGE_BOARD and its state fields are kept only so old saves load.
-- The classic merge board (merge/spawn/hybrid logic, its modals, war mode, unit images) is deleted; only its GameState fields remain, tagged `@legacy`, because old saves must still load and sync. Do not reintroduce board actions.
+- Home keeps the new coin-army Battlefield and real-wallet MemeWarBoard in separate permanently mounted modes, because free skirmishes must never execute wallet swaps.
+- The classic merge board (merge/spawn/hybrid logic, its modals, war mode, unit images) is deleted; only its GameState fields remain, tagged `@legacy`, because old saves must still load and sync. Do not resurrect legacy actions; the new coin-army Battlefield uses an independent engine and session store.
 
 - Coin logos fall back to `/api/public/jetton-logo/$master` (TonAPI, then STON.fi) via `CachedTokenImage`'s `master` prop, so any coin with a known address shows its real logo instead of initials.
 - The War Command deck (`src/components/command/WarCommandDeck.tsx`) is shared by the Play tab and /war-command, so both views stay identical.
@@ -66,6 +66,9 @@ use the editor.
 - Bunker yield comparison lives in pure `src/lib/bunker/yield-matrix.ts` + 5-minute cached `yield-matrix.server.ts`, comparing Tonstakers staking APY (live feed with reference fallback) against `$LOCKET` 3% GRAM reflections (`EQBSgq-9i6aJhO1HKUK6BcrvuXIs5i4gN4_E2rukQ41gQtqq`) and failing closed when live `$LOCKET` volume/market cap is unavailable.
 - Faction dispatches use only the public snapshot's factual dispatch, shared metric caching and coalesced bounded AI calls; permanent gateway denials pause inference so browsing cannot repeatedly spend on failures.
 - Commander Dossier uses the existing authenticated Telegram session and address-keyed public wallet reads; game credits, on-chain holdings and Telegram checkout remain separate because Mini App login does not expose personal Stars balances or private gifts.
-- Unified Locket Citadel architecture (`contracts/LocketCitadel.tact`, `src/lib/citadel/war-spoils.ts`) handles only `$LOCKET`, `GRAM`, and `USD₮` under 48h timelocked multisig rules, retiring WARDOG/WARCAT ClaimTreasury buy/burn; incoming GRAM splits 50/50 between `$LOCKET` buyback and the active Season `USD₮` War Spoils Vault, recurring Season Apocalypse settles only the active season's vault before opening Season N+1, and skill-first war spoils pay 0 `USD₮` without battle actions while `$LOCKET` acts strictly as a capped power multiplier.
+- The Citadel contract remains an undeployed legacy draft; new source-specific policy helpers are not a financial executor, because allocation math must not imply audited or funded settlement.
 
 - Citadel presentation accepts verified season/paid-receipt evidence only; Arena funds, Glory, daily streaks and sample opponents never supply season balances or win records, because unrelated ledgers and projections must not masquerade as earnings.
+
+- Merge-war sessions use the existing verified Telegram session and service-only public tables through the SQL adapter; revision-checked state, events and Glory changes execute atomically, because replayed actions must not mint rewards twice.
+- Generic coin trades are quotes only until verified fee execution is available; unit-pack counters never represent wallet tokens, because unfunded rewards must not appear delivered.

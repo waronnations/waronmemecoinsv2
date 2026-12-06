@@ -15,6 +15,13 @@
       "when": 1795440297045,
       "tag": "0001_game_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796526524230,
+      "tag": "0002_merge_war_battlefield",
+      "breakpoints": true
     }
   ]
 }

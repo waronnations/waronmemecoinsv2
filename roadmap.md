@@ -1,3 +1,23 @@
+## Revenue-funded memecoin war expansion (latest brief)
+- [x] Shooter removed; free 10×10 coin-army skirmish Battlefield, same-tier merges, neighbor absorption, three-merge artillery, cached live market states, weekly radiation, intel-to-quote. Generic wallet execution stays locked.
+- [x] Real-swap Coin Board preserved and permanently mounted as linked Coin War mode.
+- [x] Telegram-authenticated server-checked skirmish saves, atomic revision/Glory settlement, shared aggregate feed, +35 Glory and unit-pack counters (8 rewarded skirmishes/week).
+- [ ] Free real-token packs and unit-pack redemption: funded token inventory and delivery settlement are missing; unit-pack counters are not wallet tokens.
+- [x] Weekly army enlistment, mid-week Deserter wipe/forfeiture, authenticated squad chat, rank ladder, capped 2,000-point skirmish contribution and aggregate army standings.
+- [ ] Individual roster, real-swap/call scoring, raids and War Map army territories; pure scoring/raid helpers added but not connected.
+- [x] New Battlefield uses Monday 00:00 UTC weekly sessions and 5-ring radiation.
+- [ ] Cross-mode schedule alignment, recurring final-war Apocalypse and treasury rollover: season duration and settlement remain undecided.
+- [ ] Verified Victory buyback executor, winning-coin airdrops, eligibility/wallet caps and share cards. Blocker: funded audited contract, verified wallets and production settlement.
+- [ ] Vetted sponsorship deposits, army chest rollover and sponsor dashboard. Blocker: settlement contract and admission thresholds.
+- [x] Tracked-army Overheated/Wounded radar, wallet holdings with matched-price values, factual Putya desk briefing and evidence-only Treasury presentation.
+- [ ] All-market launch/price alerts and real-token guaranteed-delivery packs; free win packs, WARDOG boosts/Stars. Paid token delivery blocked until funded inventory and verified execution exist.
+- [ ] Deploy live revenue accounting; pure integer policies added for: swaps 3% → 50/50; game margin 40/20/25/15; sponsorships 15/85. Financial executor blocked until audited deployment.
+- [ ] $1 minimum wallet claim (confirmed), any-vetted-jetton fees, GRAM/USD₮ conversions, epoch Holder Rewards, coin-picker claims and funded LOCKET +10%. Blockers: admission thresholds, snapshots, funded bonus and settlement.
+- [ ] Evidence-only public War Treasury/Reactor counters and transaction receipts.
+- [ ] Unified trading desk, alerts, launch/whale radar and factual Putya army briefings ending “Not financial advice”.
+- [x] Targeted new gameplay/revenue policy tests passed; mobile practice merge checked and preview compiled cleanly.
+- [ ] Verified Telegram-session E2E, wallet settlement E2E and final desktop visual check remain unverified; credits ran out.
+
 # Roadmap — WAR ON MEMECOINS production build
 
 ## Reactor intro & season reward presentation
@@ -170,3 +190,8 @@ HUD classes + theme tokens, and adds no client-side secrets.
 - [x] Unified Single-Page Command Center with always-mounted Coin Board + 5-button Sticky Bottom Tactical Dock (`TacticalBottomDock.tsx`, `CommandModuleModal.tsx`)
 - [x] Citadel Bunker 33/33/33 Tripartite Fee Split & Satellite Registry architecture preview in `ReactorCoreCard.tsx`
 - [ ] On-chain Citadel Bunker & Satellite Registry Tact contract deployment (awaiting contract deploy + production keys)
+
+## Expansion completion status
+- $1 earned-USD minimum confirmed and represented in the new claim policy/presentation; not applied to legacy multi-asset claims (different ledger).
+- New Battlefield, Coin War, War Room desk and evidence-only Treasury are reachable from home; preserved legacy payments are NOT migrated to the new revenue splitter.
+- Credits ran out during this expansion. Complete the remaining integrations above before calling this a self-sustaining production economy.
